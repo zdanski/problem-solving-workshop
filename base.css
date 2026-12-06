@@ -1,0 +1,13 @@
+/* Layout and behavior shared by every page. Colors and fonts come from each page's theme. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.125rem/1.6 var(--body); }
+main { max-width: 36rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+.prose > p + p, main > p + p { margin-top: 1.1em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.choice { display: block; width: 100%; min-height: 3rem; text-align: left; overflow-wrap: anywhere; }

@@ -1,0 +1,55 @@
+:root {
+  --bg: #d3ecdc; --ink: #17362f; --muted: #3d5f56; --panel: #f3fbf5; --line: #7fae98;
+  --accent: #b02a50; --focus: #b02a50; --jar: #17362f; --light: #ffd24a;
+  --body: ui-rounded, "SF Pro Rounded", "Arial Rounded MT", Nunito, system-ui, sans-serif;
+  --letter: "Hoefler Text", "Palatino Linotype", Palatino, Georgia, serif;
+}
+main { padding-top: 1.25rem; }
+header { padding-top: 1.5rem; }
+/* The little Door. After the Report it becomes a phone; the colors stay the same. */
+.door {
+  position: relative; width: 3.25rem; height: 4.25rem; margin: 0 auto; background: #b02a50;
+  border: 4px solid #17362f; border-radius: 1.7rem 1.7rem .3rem .3rem; transition: all 1s;
+}
+.door::after { content: ""; position: absolute; right: .4rem; top: 55%; width: .45rem; height: .45rem; border-radius: 50%; background: #ffd24a; transition: all 1s; }
+[data-mood="after"] .door { width: 2.4rem; border-radius: .5rem; background: var(--panel); }
+[data-mood="after"] .door::after { right: calc(50% - .5rem); top: calc(100% - .4rem); width: 1rem; height: .15rem; border-radius: 1px; background: var(--ink); }
+
+.game-title { font-size: clamp(3.5rem, 18vw, 5.5rem); font-weight: 800; color: var(--accent); text-align: center; line-height: 1; margin-bottom: 1.25rem; }
+.game-title ~ p { text-align: center; }
+.ending-title { font-size: clamp(2rem, 8vw, 2.75rem); margin-bottom: 1.5rem; }
+.chapter { font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-bottom: 1rem; }
+.letter { margin: 1.4rem 0; padding: 1rem 1.25rem; background: var(--panel); border-radius: 4px; font-family: var(--letter); font-size: 1.15rem; line-height: 1.5; box-shadow: 0 2px 0 var(--line); }
+.letter p + p { margin-top: .5em; }
+.letter + p { margin-top: 1.1em; }
+.report { margin: 1.4rem 0 0; background: var(--panel); border: 1px solid var(--line); font-size: 1rem; line-height: 1.4; }
+.report div { display: grid; grid-template-columns: 2fr 3fr; gap: 1rem; padding: .6rem .9rem; }
+.report div + div { border-top: 1px solid #c4ddcf; }
+.report dt { font-weight: 600; }
+.report dd { margin: 0; }
+.report div:last-child { background: var(--ink); color: #fff; }
+
+.meter { margin-top: 1.75rem; }
+.meter p { font-weight: 700; font-variant-numeric: tabular-nums; }
+.jar { display: flex; flex-wrap: wrap; align-content: flex-start; gap: .35rem; min-height: 2.1rem; margin-top: .4rem; padding: .6rem; background: var(--jar); border-radius: .4rem .4rem 1rem 1rem; }
+.jar i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--light); box-shadow: 0 0 .5rem var(--light); }
+.jar .new { animation: plink .35s ease-out backwards; }
+@keyframes plink { from { opacity: 0; transform: translateY(-.8rem) scale(.4); } }
+
+main > .prompt { margin-top: 1.75rem; font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+.prompt + .choices { margin-top: .75rem; }
+.start, .choices { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.choice { padding: .8rem 1.1rem; background: var(--panel); border: 2px solid var(--line); border-radius: 1.2rem; line-height: 1.4; font-weight: 600; }
+.choice:hover { border-color: var(--accent); }
+.choice:active { background: var(--bg); }
+.primary { background: var(--accent); border-color: var(--accent); color: #fff; text-align: center; }
+.primary:active { background: #8d1f3e; }
+main > .note { margin-top: 1.75rem; color: var(--muted); font-size: 1rem; }
+.recap, .talk { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.recap h2, .talk h2 { font-size: 1.4rem; }
+.recap p { margin-top: .8rem; }
+.talk ol { padding-left: 1.5rem; margin: .8rem 0 2.25rem; }
+.talk li + li { margin-top: .8rem; }
+footer { max-width: 36rem; margin: 0 auto; padding: 0 1.25rem 2.5rem; color: var(--muted); font-size: 1rem; }
+footer a { display: inline-block; padding: .6rem 0; }
+@media (prefers-reduced-motion: reduce) { .door, .door::after { transition: none; } .jar .new { animation: none; } }
