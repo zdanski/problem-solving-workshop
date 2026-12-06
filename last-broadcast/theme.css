@@ -1,0 +1,41 @@
+:root {
+  color-scheme: dark;
+  --bg: #1b1512; --panel: #2a201a; --line: #59463a;
+  --ink: #f1e6d6; --muted: #c0ab96; --glow: #ffc56b; --focus: #ffc56b;
+  --body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --label: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+/* The tuning dial: five marks, one for each night. The needle moves as the story does. */
+.dial {
+  padding: .9rem 1.25rem .8rem; color: #3a2410;
+  background: radial-gradient(ellipse 60% 160% at 50% 110%, #ffe2a6, #efb55c 55%, #b9772f);
+  box-shadow: 0 0 60px rgb(255 180 80 / .22); border-bottom: 3px solid #0e0a08;
+}
+.scale {
+  position: relative; display: grid; grid-template-columns: repeat(5, 1fr); max-width: 33.5rem; margin: 0 auto;
+  font: 600 1.1rem/1 var(--label); padding-bottom: 1rem;
+  background: repeating-linear-gradient(90deg, #3a2410 0 1px, transparent 1px 4%) bottom / 100% .55rem no-repeat;
+}
+.scale i { font-style: normal; }
+.needle {
+  position: absolute; top: -.35rem; bottom: -.3rem; width: 3px; background: #b3221a;
+  left: calc((var(--progress, 0) - 1) * 20% + .2rem); opacity: 0; transition: left .9s ease-out, opacity .4s;
+}
+[data-playing] .needle { opacity: 1; }
+.game-title, .ending-title { font-size: clamp(2.1rem, 9vw, 3.25rem); font-weight: 500; margin-bottom: 1.5rem; }
+.chapter { font: 600 1.1rem/1.3 var(--label); color: var(--glow); margin-bottom: 1.25rem; }
+.start, .choices { display: grid; gap: .75rem; margin-top: 2rem; }
+.choice { padding: .8rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; line-height: 1.4; }
+.choice:hover { border-color: var(--glow); }
+.choice:active { background: #3a2c23; }
+.primary { background: var(--glow); border-color: var(--glow); color: #2a1908; font-weight: 600; }
+.primary:active { background: #e9ac50; }
+main > .note { margin-top: 2rem; color: var(--muted); font-size: 1rem; }
+.recap, .talk { margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+.recap h2, .talk h2 { font-size: 1.5rem; font-weight: 500; }
+.recap p { margin-top: 1rem; }
+.talk ol { padding-left: 1.5rem; margin: 1rem 0 2.5rem; }
+.talk li + li { margin-top: .8rem; }
+footer { max-width: 36rem; margin: 0 auto; padding: 0 1.25rem 2.5rem; color: var(--muted); font: 1rem var(--label); }
+footer a { display: inline-block; padding: .6rem 0; }
+@media (prefers-reduced-motion: reduce) { .needle { transition: none; } }
