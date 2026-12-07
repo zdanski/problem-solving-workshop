@@ -147,8 +147,8 @@
           "The bridge was the last road in, and everyone has been told it will hold. If people hear this tonight, some will panic. If they don't, the families along the canal will go to bed not knowing the front line has moved to their street."
         ],
         choices: [
-          { label: "Report it. The bridge has fallen.", set: { bridge: "told" }, add: { trust: 1 }, to: "caller" },
           { label: "Say there has been heavy fighting at the bridge, and leave it there.", set: { bridge: "soft" }, to: "caller" },
+          { label: "Report it. The bridge has fallen.", set: { bridge: "told" }, add: { trust: 1 }, to: "caller" },
           { label: "Say nothing until it's announced. Play another record.", set: { bridge: "silent" }, add: { trust: -1 }, to: "caller" }
         ]
       },
@@ -164,10 +164,10 @@
           "She's already on the air. So are you."
         ],
         choices: [
-          { when: s => s.bridge === "told", label: "“Some of them got out. I don't know who. I'm sorry.”", set: { caller: "honest" }, add: { trust: 1 }, to: "script" },
-          { when: s => s.bridge !== "told", label: "Tell her the bridge has fallen, with the whole city listening.", set: { caller: "honest" }, add: { trust: 1 }, to: "script" },
           { label: "“I'm sure he's all right. Keep his supper warm.”", set: { caller: "comfort" }, add: { trust: -1 }, to: "script" },
-          { label: "Put on a record, and tell her what you know in private.", set: { caller: "private" }, to: "script" }
+          { label: "Put on a record, and tell her what you know in private.", set: { caller: "private" }, to: "script" },
+          { when: s => s.bridge === "told", label: "“Some of them got out. I don't know who. I'm sorry.”", set: { caller: "honest" }, add: { trust: 1 }, to: "script" },
+          { when: s => s.bridge !== "told", label: "Tell her the bridge has fallen, with the whole city listening.", set: { caller: "honest" }, add: { trust: 1 }, to: "script" }
         ]
       },
 
@@ -186,9 +186,9 @@
           "Oda sets today's bread ration on the desk next to the page. Last week it was bigger."
         ],
         choices: [
+          { label: "Refuse to read it.", set: { script: "refused" }, add: { trust: 1 }, to: "fuel" },
           { label: "Read it as written.", set: { script: "read" }, add: { trust: -1 }, to: "fuel" },
-          { label: "Read it, but make clear whose words they are.", set: { script: "attributed" }, to: "fuel" },
-          { label: "Refuse to read it.", set: { script: "refused" }, add: { trust: 1 }, to: "fuel" }
+          { label: "Read it, but make clear whose words they are.", set: { script: "attributed" }, to: "fuel" }
         ]
       },
 
@@ -220,9 +220,9 @@
           "Behind him are the houses along the canal. The lamps are going out one by one. The people inside don't know that this is the front line now."
         ],
         choices: [
-          { label: "Call Oda and go on the air. The bridge has fallen.", set: { bridge: "told" }, add: { trust: 1 }, to: "davit" },
           { label: "Keep it off the air, but knock on every door along the canal.", set: { bridge: "doors" }, to: "davit" },
-          { label: "Do as the sergeant asks, and say nothing until morning.", set: { bridge: "silent" }, add: { trust: -1 }, to: "davit" }
+          { label: "Do as the sergeant asks, and say nothing until morning.", set: { bridge: "silent" }, add: { trust: -1 }, to: "davit" },
+          { label: "Call Oda and go on the air. The bridge has fallen.", set: { bridge: "told" }, add: { trust: 1 }, to: "davit" }
         ]
       },
 
@@ -238,9 +238,9 @@
           "The telephone is in your hand. Oda is on the line."
         ],
         choices: [
+          { label: "“Mrs. Anselm, Davit says he's all right.”", set: { caller: "comfort" }, add: { trust: -1 }, to: "store" },
           { when: s => s.bridge === "told", label: "Tell her on the air. He's alive, he's badly hurt, and she should come now.", set: { caller: "honest" }, add: { trust: 1 }, to: "store" },
           { when: s => s.bridge !== "told", label: "Tell her on the air. The bridge has fallen, and he's badly hurt.", set: { caller: "honest" }, add: { trust: 1 }, to: "store" },
-          { label: "“Mrs. Anselm, Davit says he's all right.”", set: { caller: "comfort" }, add: { trust: -1 }, to: "store" },
           { label: "Walk to Cooper Street, and tell her in private.", set: { caller: "private" }, to: "store" }
         ]
       },
@@ -260,9 +260,9 @@
           "“It's what I was given,” he says. “It will keep people calm.” There's a junction box on the wall beside you."
         ],
         choices: [
+          { label: "Put the page away, and describe what you saw.", set: { script: "witnessed" }, add: { trust: 1 }, to: "pass" },
           { label: "Read it as written.", set: { script: "read" }, add: { trust: -1 }, to: "pass" },
-          { label: "Read it, but make clear whose words they are.", set: { script: "attributed" }, to: "pass" },
-          { label: "Put the page away, and describe what you saw.", set: { script: "witnessed" }, add: { trust: 1 }, to: "pass" }
+          { label: "Read it, but make clear whose words they are.", set: { script: "attributed" }, to: "pass" }
         ]
       },
 
@@ -336,8 +336,8 @@
           "Behind the glass, Oda gets to her feet. She is sixty-three, and she has been arrested before. She lays a hand on her own chest. *Let me.*"
         ],
         choices: [
-          { label: "“It was me. I stole it.”", set: { blame: "self" }, to: "warning" },
           { label: "Let Oda say it was her.", set: { blame: "oda" }, to: "warning" },
+          { label: "“It was me. I stole it.”", set: { blame: "self" }, to: "warning" },
           { label: "Give him Pell's name.", set: { blame: "pell" }, to: "warning" },
           { label: "Say nothing at all.", set: { blame: "silent" }, to: "warning" }
         ]
@@ -357,9 +357,9 @@
           "Four hundred people sleep in the Mint Street shelter. He could be a soldier with a conscience. Or it could be a trap, to get them all out on the open road."
         ],
         choices: [
+          { label: "Keep it off the air.", set: { warning: "held" }, to: "final" },
           { label: "Order everyone on Mint Street to run, now.", set: { warning: "urgent" }, to: "final" },
-          { label: "Broadcast the message, and say that it could be a trap.", set: { warning: "doubt" }, to: "final" },
-          { label: "Keep it off the air.", set: { warning: "held" }, to: "final" }
+          { label: "Broadcast the message, and say that it could be a trap.", set: { warning: "doubt" }, to: "final" }
         ]
       },
 

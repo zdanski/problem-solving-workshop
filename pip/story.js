@@ -83,11 +83,11 @@
       "You've done some tidying. The pebbles are at the front now, since Sam liked the first one so much."),
     "Sam has brought something too: a big wooden thing with four strings."
   ], [
+    { label: "Something from the very bottom of the heap", set: { second: "map" }, jar: 4,
+      result: ["It's a map with a sea monster on it. Sam leans in so close that you can count eyelashes."] },
     another("snail", "Another snail, in a better hat"),
     another("whistle", "Another whistle, with a better tune"),
     another("pebble", "Another pebble, with a better secret"),
-    { label: "Something from the very bottom of the heap", set: { second: "map" }, jar: 4,
-      result: ["It's a map with a sea monster on it. Sam leans in so close that you can count eyelashes."] },
     { label: "Something for the thing with four strings", set: { second: "music" }, jar: 4,
       result: ["You find a scrap of music. *Bwomm*, goes Sam. *Bwomm bwomm.* Sam grins."] }
   ]);
@@ -103,12 +103,12 @@
     "> Fondly, Mrs. Thimble",
     "It's a beautiful bell. It has your name on it."
   ], [
-    { label: "Ring it!", set: { bell: "ring" }, jar: 5, jo: -1,
-      result: ["The Door flies open. Sam! “One sec,” Sam says over their shoulder, and you show them the rest of the buttons. There are a lot of buttons."] },
+    { label: "Polish the bell, and wait", set: { bell: "wait" }, jar: 4, jo: 1,
+      result: ["You polish the bell until you can see your face in it. When the Door finally opens, Sam's hair is a mess and they're humming something new. You learn the tune."] },
     { label: "Leave a treasure poking out from under the Door", set: { bell: "peek" }, jar: 4,
       result: ["You leave one corner showing, so it looks interesting. It's not long before the Door opens a crack, just to check."] },
-    { label: "Polish the bell, and wait", set: { bell: "wait" }, jar: 4, jo: 1,
-      result: ["You polish the bell until you can see your face in it. When the Door finally opens, Sam's hair is a mess and they're humming something new. You learn the tune."] }
+    { label: "Ring it!", set: { bell: "ring" }, jar: 5, jo: -1,
+      result: ["The Door flies open. Sam! “One sec,” Sam says over their shoulder, and you show them the rest of the buttons. There are a lot of buttons."] }
   ]);
 
   scene("ramp", 4, "globe", [
@@ -122,11 +122,11 @@
   ], [
     { label: "Let the ramp roll", set: { ramp: "roll" }, jar: 11,
       result: ["You had no idea you owned so many spoons. After a while the dark behind Sam turns gray, then pink. Something outside starts to tweet.", "“Oh *no*,” says Sam."] },
-    { label: "Stop the ramp, and send one last, really good one", set: { ramp: "last" }, jar: 8,
-      result: ["It's a teapot that does impressions. Sam laughs so hard they have to cover their mouth. Now they're wide awake.", "“Okay, *one* more,” says Sam, and who are you to argue?"] },
     { label: "Stop the ramp, and hum something slow", set: { ramp: "hum" }, jar: 3,
       result: ["You only know one slow song, and you don't know how it ends. It doesn't matter. Sam's eyes close at the second verse, and the Door drifts shut.",
-        ...byFirst("You hum the rest to the snails.", "You hum the rest to the whistles.", "You hum the rest to the pebbles.")] }
+        ...byFirst("You hum the rest to the snails.", "You hum the rest to the whistles.", "You hum the rest to the pebbles.")] },
+    { label: "Stop the ramp, and send one last, really good one", set: { ramp: "last" }, jar: 8,
+      result: ["It's a teapot that does impressions. Sam laughs so hard they have to cover their mouth. Now they're wide awake.", "“Okay, *one* more,” says Sam, and who are you to argue?"] }
   ]);
 
   scene("globe", 5, "parrot", [
@@ -160,12 +160,12 @@
     "“In a *minute!*” says Sam, in a voice you haven't heard before.",
     "*Plinkplinkplinkplink.* The Jar is rattling on its shelf."
   ], [
-    { label: "Fetch more cross parrots", set: { parrot: "more" }, jar: 18,
-      result: ["By bedtime the Burrow is mostly feathers. Sam has won eleven arguments. Sam doesn't look like someone who has won eleven arguments."] },
     { label: "Find a parrot that agrees with Sam", set: { parrot: "agree" }, jar: 13, jo: -1,
       result: ["“BASS IS THE ONLY REAL INSTRUMENT,” it says.", "“*Thank* you,” says Sam. You find forty more. By bedtime, Sam has a very low opinion of guitarists.", "Jo plays guitar."] },
     { label: "Put a blanket over the parrots", set: { parrot: "blanket" }, jar: 2,
-      result: ["The parrots go quiet. “Hey, I wasn't finished,” says Sam, and for the first time, Sam frowns at *you*. The Door shuts hard.", "After a while you hear forks, and somebody laughing. It might be Sam."] }
+      result: ["The parrots go quiet. “Hey, I wasn't finished,” says Sam, and for the first time, Sam frowns at *you*. The Door shuts hard.", "After a while you hear forks, and somebody laughing. It might be Sam."] },
+    { label: "Fetch more cross parrots", set: { parrot: "more" }, jar: 18,
+      result: ["By bedtime the Burrow is mostly feathers. Sam has won eleven arguments. Sam doesn't look like someone who has won eleven arguments."] }
   ]);
 
   scene("note", 7, "report", [
@@ -184,10 +184,10 @@
     "It doesn't do anything. It doesn't even have a hat.",
     "The Door is opening. Something has to go first."
   ], [
-    { label: "Your best treasure first, then the note", set: { note: "behind" }, jar: 12, jo: -1,
-      result: ["Sam loves it. Sam loves the next one, too. The note waits its turn politely, and the ramp keeps rolling, and by the end of the night you can't see the note at all."] },
     { label: "The note first", set: { note: "first" }, jar: 1, jo: 1,
       result: ["Sam reads it. Sam reads it again. It's not a smile, but you've stopped being sure what is.", "Sam looks past you, at the bass, for a long time. The Door closes very gently."] },
+    { label: "Your best treasure first, then the note", set: { note: "behind" }, jar: 12, jo: -1,
+      result: ["Sam loves it. Sam loves the next one, too. The note waits its turn politely, and the ramp keeps rolling, and by the end of the night you can't see the note at all."] },
     { label: "Wrap the note around the treasure, so Sam gets both", set: { note: "wrapped" }, jar: 10,
       result: ["Sam unwraps it like a birthday present. Hooray! Sam puts the paper to one side, to answer in a minute.", "You know about Sam's minutes."] }
   ]);
@@ -378,7 +378,7 @@
   window.STORY = {
     summary,
     id: "pip",
-    version: 1,
+    version: 2,
     title: "Pip!",
     intro: ["It's your first day as a Fetcher, and you have one job: make Sam smile."],
     note: "Ten minutes or less. Your choices are final.",
