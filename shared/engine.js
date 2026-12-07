@@ -146,7 +146,7 @@
     var h = el(scene.ending ? "h1" : "h2", scene.ending ? "ending-title" : "chapter", scene.ending ? "Your Ending: " + scene.title : story.chapters[scene.chapter]);
     var prose = el("div", "prose");
     fillProse(prose, resolveText(scene.text, s));
-    if (scene.ending) return show([h, prose].concat(endMatter(scene)), h);
+    if (scene.ending) return show([h, prose].concat(endMatter()), h);
 
     var list = el("div", "choices");
     list.setAttribute("role", "group");
@@ -162,16 +162,11 @@
     show([h, prose, meter(scene, s), prompt, list], h);
   }
 
-  function endMatter(scene) {
+  function endMatter() {
     var recap = el("section", "recap");
     recap.append(el("h2", "", "How your choices shaped the story"));
     summary(story, game).forEach(function (p) { recap.append(el("p", "", p)); });
-    var talk = el("section", "talk");
-    talk.append(el("h2", "", "To discuss"));
-    var ol = el("ol");
-    scene.questions.concat(story.questions).forEach(function (q) { ol.append(el("li", "", q)); });
-    talk.append(ol);
-    return [recap, talk, button("Play again from the beginning", "choice", begin)];
+    return [recap, button("Play again from the beginning", "choice", begin)];
   }
 
   title(false);

@@ -11,3 +11,6 @@ a { color: inherit; }
 .prose > p + p, main > p + p { margin-top: 1.1em; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .choice { display: block; width: 100%; min-height: 3rem; text-align: left; overflow-wrap: anywhere; }
+
+/* Space between the recap and the "Play again" button on ending screens */
+.recap { margin-bottom: 2.25rem; }
