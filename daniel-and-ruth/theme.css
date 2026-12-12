@@ -1,0 +1,163 @@
+/* DANIEL AND RUTH: FACE TO FACE
+   A small meeting room inside a prison: pale institutional walls, flat fluorescent light, a table, three chairs.
+   Daniel's choices are the handwritten index cards he brought in.
+   The room warms toward late-afternoon gold as Ruth opens up (--warm), and her chair moves closer (--close).
+   Both come from styleVars in story.js. Marcus's color is the amber of his photo. */
+
+/* Registered so the room's light and Ruth's chair glide instead of jumping */
+@property --warm { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --close { syntax: "<number>"; inherits: true; initial-value: .25; }
+@property --present { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --photo { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+:root {
+  --wall-cold: #d8e0db;          /* institutional green-gray */
+  --wall-warm: #f4cf8f;          /* late-afternoon gold */
+  --bg: color-mix(in oklab, var(--wall-cold), var(--wall-warm) calc(var(--warm) * 100%));
+  --ink: #1d2a31;                /* dark slate */
+  --muted: #45545c;
+  --line: #9aa8a6;
+  --amber: #b5650f;              /* Marcus's photo */
+  --focus: #1659a8;
+  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --hand: "Kalam", "Bradley Hand", "Segoe Print", cursive;
+  transition: --warm 1.6s ease, --close 1.4s ease, --present 1s ease, --photo 1s ease;
+}
+html[data-mood="cold"] { --wall-cold: #d2dbe2; }   /* colder and bluer for the bad endings */
+
+body { transition: background-color 1.6s ease; }
+main { padding-top: 1.25rem; }
+
+/* ---------- The room, seen from above ---------- */
+header { padding: 1.25rem .75rem 0; }
+.room {
+  position: relative; width: 21rem; max-width: 100%; height: 8rem; margin: 0 auto;
+  border: 3px solid var(--ink); border-radius: 3px;
+  /* floor tiles */
+  background:
+    linear-gradient(90deg, rgb(29 42 49 / .07) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    linear-gradient(rgb(29 42 49 / .07) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    color-mix(in oklab, #e9ede9, #f7e6c4 calc(var(--warm) * 100%));
+  overflow: hidden;
+}
+/* The fluorescent tube, and a patch of sun from the high window as the room warms */
+.light {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 35% at 50% 0, rgb(255 255 255 / .9), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 85% 10%, rgb(255 196 110 / calc(var(--warm) * .55)), transparent 70%);
+}
+.table {
+  position: absolute; left: 50%; top: 58%; width: 8rem; height: 3.4rem; translate: -50% -50%;
+  background: #c3cbc7; border: 2px solid #8d9a96; border-radius: 4px;
+}
+/* Daniel's index cards, and the photo Ruth sets down facing him */
+.cards {
+  position: absolute; left: .5rem; top: .9rem; width: 1.2rem; height: .85rem;
+  background: #fff; border: 1px solid #8d9a96; rotate: -8deg;
+  box-shadow: 2px 2px 0 #fff, 2px 2px 0 1px #8d9a96;
+}
+.photo {
+  position: absolute; left: 50%; top: 50%; width: 1.1rem; height: 1.4rem; translate: -50% -50%; rotate: 6deg;
+  background: linear-gradient(#e7b56f, var(--amber)); border: 2px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3);
+  opacity: var(--photo);
+}
+/* A seat is a chair with a person in it, seen from above */
+.seat {
+  position: absolute; top: 58%; width: 2.2rem; height: 2.2rem; translate: 0 -50%;
+  border-radius: 6px; background: #6f7d79;
+}
+.seat::after {
+  content: ""; position: absolute; inset: .35rem; border-radius: 50%;
+  background: var(--who); box-shadow: 0 0 0 2px rgb(255 255 255 / .55);
+}
+.daniel { --who: #c27a3a; left: calc(50% - 4rem - 2.7rem); }        /* prison-issue orange */
+.grace  { --who: #2f4f6e; left: 50%; top: .55rem; translate: -50% 0; }
+.ruth {
+  --who: #6a3556;
+  left: calc(50% + 4rem + .5rem + (1 - var(--close)) * 3.3rem);
+  opacity: var(--present);
+}
+
+/* ---------- Text ---------- */
+.status {
+  display: inline-block; margin-bottom: 1rem; padding: .2rem .6rem;
+  border: 1.5px solid var(--muted); border-radius: 3px;
+  font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+h1, h2 { font-weight: 700; letter-spacing: -.01em; }
+.game-title { font-size: clamp(2rem, 7vw, 2.6rem); margin-bottom: 1rem; }
+.game-title + p { font-size: 1.2rem; }
+.chapter, .ending-title { font-size: 1.75rem; margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 3px solid var(--ink); }
+.prose { font-size: 1.1rem; }
+.prose em { font-style: italic; }
+.prompt { margin: 1.9rem 0 .25rem; font-weight: 700; }
+.note { margin-top: 1rem; color: var(--muted); font-size: .95rem; }
+
+/* ---------- Daniel's choices: handwritten index cards ---------- */
+.choices { margin-top: .75rem; display: grid; gap: 1rem; }
+.choices .choice {
+  position: relative; padding: 1.35rem 1.2rem .75rem; border: 0; border-radius: 2px;
+  font: 400 1.25rem/1.75rem var(--hand); color: #1b2a5c;
+  background:
+    linear-gradient(#e06f6f, #e06f6f) 0 .75rem / 100% 2px no-repeat,
+    repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), #b8d1e6 calc(1.75rem - 1px) 1.75rem) 0 1.35rem / 100% calc(100% - 1.25rem) no-repeat,
+    #fffefa;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 4px 10px rgb(0 0 0 / .08);
+  rotate: -.7deg;
+  transition: rotate .15s, translate .15s, box-shadow .15s;
+}
+.choices .choice:nth-child(even) { rotate: .6deg; }
+.choices .choice:nth-child(3n) { rotate: -.3deg; }
+.choices .choice:hover { rotate: 0deg; translate: 0 -2px; box-shadow: 0 2px 3px rgb(0 0 0 / .2), 0 8px 18px rgb(0 0 0 / .12); }
+.choices .choice:only-child { font-weight: 700; }
+
+/* Plain buttons outside the cards: Begin, Start over, Send, Play again */
+.start { display: grid; gap: .75rem; margin-top: 1.75rem; }
+main > .choice, .start .choice, .poll .choice {
+  padding: .7rem 1rem; border: 2px solid var(--ink); border-radius: 3px; background: transparent;
+  font-weight: 600; text-align: center;
+}
+.choice.primary { background: var(--ink); color: #fff; }
+.choice:not(.primary):hover { background: rgb(29 42 49 / .07); }
+
+/* ---------- After the ending ---------- */
+.recap, .checklist, .poll { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1.5px solid var(--line); }
+.recap h2, .checklist h2, .poll h2 { font-size: 1.25rem; margin-bottom: .75rem; }
+.recap p + p { margin-top: .8em; }
+
+/* The mediator's checklist of principles */
+.checklist { margin-bottom: 2.25rem; }
+.tally { font-weight: 600; }
+.checklist ul { list-style: none; padding: 0; margin-top: .75rem; display: grid; gap: .6rem; }
+.checklist li {
+  display: grid; grid-template-columns: 6.5rem 1fr; column-gap: .9rem; align-items: start;
+  padding: .7rem .8rem; background: rgb(255 255 255 / .55); border-radius: 3px;
+}
+.checklist .mark {
+  grid-row: span 2; padding: .15rem .4rem; border: 2px solid currentColor; border-radius: 3px;
+  font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; text-align: center;
+}
+.checklist .found .mark { color: #1d6b3a; background: #e3f2e6; }
+.checklist .missed .mark { color: #9c2b1d; background: #fbe7e2; }
+.checklist .unreached .mark { color: var(--muted); border-style: dashed; }
+.checklist .why { font-size: .95rem; color: var(--muted); }
+.checklist .unreached strong { color: var(--muted); }
+
+/* Exit poll */
+.poll-intro, .rating-detail, .scale-ends { color: var(--muted); }
+.scale span { border-radius: 3px; background: rgb(255 255 255 / .45); font-weight: 600; }
+.scale input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+.scale label:hover span { background: rgb(255 255 255 / .85); }
+.scale input:checked:hover + span { background: var(--ink); }
+
+footer { max-width: 36rem; margin: 0 auto; padding: 0 1.25rem 3rem; font-size: .95rem; }
+
+@media (max-width: 380px) {
+  .checklist li { grid-template-columns: 1fr; }
+  .checklist .mark { grid-row: auto; justify-self: start; margin-bottom: .3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root, body, .choices .choice { transition: none; }
+}

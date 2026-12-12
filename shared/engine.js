@@ -84,6 +84,12 @@
     document.documentElement.style.setProperty("--progress", at || 0);
   }
 
+  // Optional: story.styleVars(state, scene) returns CSS variables that a theme can draw with.
+  function styleVars(s, scene) {
+    var v = story.styleVars ? story.styleVars(s, scene) : {};
+    Object.keys(v).forEach(function (k) { document.documentElement.style.setProperty(k, v[k]); });
+  }
+
   // A scene's "mood" lets the theme change its look partway through a story.
   function mood(m) { document.documentElement.setAttribute("data-mood", m || ""); }
 
@@ -123,6 +129,7 @@
     var saved = load();
     progress(0);
     mood("");
+    styleVars(story.state, {});
     var h = el("h1", "game-title", story.title);
     var box = el("div", "start");
     if (saved) {
@@ -144,10 +151,13 @@
     var s = game.state;
     progress(scene.at);
     mood(scene.mood);
+    styleVars(s, scene);
+    // Optional line above the heading, from story.status(state, scene), such as "Step 3 of 8".
+    var status = story.status ? el("p", "status", story.status(s, scene)) : null;
     var h = el(scene.ending ? "h1" : "h2", scene.ending ? "ending-title" : "chapter", scene.ending ? "Your Ending: " + scene.title : story.chapters[scene.chapter]);
     var prose = el("div", scene.pass ? "prose pass" : "prose");
     fillProse(prose, resolveText(scene.text, s));
-    if (scene.ending) return show([h, prose].concat(endMatter()), h);
+    if (scene.ending) return show([status, h, prose].concat(endMatter()), h);
 
     var list = el("div", "choices");
     list.setAttribute("role", "group");
@@ -160,14 +170,32 @@
         render();
       }));
     });
-    show([h, prose, meter(scene, s), prompt, list], h);
+    show([status, h, prose, meter(scene, s), prompt, list], h);
   }
 
   function endMatter() {
     var recap = el("section", "recap");
     recap.append(el("h2", "", "How your choices shaped the story"));
     summary(story, game).forEach(function (p) { recap.append(el("p", "", p)); });
-    return [recap, poll(), button("Play again from the beginning", "choice", begin)];
+    return [recap, checklist(), poll(), button("Play again from the beginning", "choice", begin)];
+  }
+
+  // Optional debrief. story.checklist(state, endingId) returns { title, items: [{ name, note, state }] },
+  // where state is "found", "missed" or "unreached" (the story ended before the player got there).
+  var MARKS = { found: "Found", missed: "Missed", unreached: "Not reached" };
+  function checklist() {
+    var c = story.checklist && story.checklist(game.state, game.scene);
+    if (!c) return null;
+    var box = el("section", "checklist"), list = el("ul");
+    box.append(el("h2", "", c.title));
+    c.items.forEach(function (item) {
+      var li = el("li", item.state);
+      li.append(el("span", "mark", MARKS[item.state]), el("strong", "", item.name), el("span", "why", item.note));
+      list.append(li);
+    });
+    var found = c.items.filter(function (i) { return i.state === "found"; }).length;
+    box.append(el("p", "tally", "You found " + found + " of " + c.items.length + "."), list);
+    return box;
   }
 
   // Optional exit poll. story.poll = { url, title, intro, questions: [{ entry, text, detail?, low, high }] }.
