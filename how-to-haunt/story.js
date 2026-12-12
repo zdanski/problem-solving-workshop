@@ -1,6 +1,5 @@
 /* HOW TO HAUNT
-   A student game, built from the students' "Plan Your Game" worksheet. Decisions made with the teacher
-   fill the gaps (the three Night 1 scares, the yes/no question, no randomness, no rumor counter).
+   A student game, built from the students' worksheet and their notebook plan (the notebook wins where they differ).
 
    To edit the story, change the words inside the quotation marks and reload the page.
    - *asterisks* make italics.
@@ -9,25 +8,28 @@
 
    Variables:
    - victim = [natalieOrAlex], the player's first path: "natalie" or "alex".
-   - scare = which of the three Night 1 scares: "pipes", "boo" or "shoe".
-   - again = on Natalie's path, "yes" or "no" to scaring her again. On Alex's path, you're forced to scare.
-   - lit = whose window lights up in the picture (natalie, alex, olga, boris).
+   - scare = [firstScare], the Night 1 scare: "wind", "books" or "crickets".
+   - night2 = what you did on Night 2: "mirror", "bell" or "bed".
    Conditions:
-   - Night 2: face in the mirror means an early exorcism (which one depends on victim). Shaking Sister Olga's bed means Night 3.
-   - Night 3: Alex's hair loss means exorcism. Boris and the mirror means you win. */
+   - After Night 1: IF (Natalie and wind or books) OR (Alex and wind), the rumors spread, and you choose
+     whether to scare again. ELSE nobody was scared, your powers are fading, and you're forced to scare.
+   - Night 2: face in the mirror = exorcised. Ring the school bell, or shake Sister Olga's bed = Night 3.
+   - Night 3: Alex's hair loss = exorcised. Boris and the mirror = you win. */
 (function () {
   const scenes = {};
   const nat = s => s.victim === "natalie";
   const alex = s => s.victim === "alex";
+  // Did the Night 1 scare work?
+  const worked = s => (nat(s) && s.scare !== "crickets") || (alex(s) && s.scare === "wind");
 
   scenes.opening = {
     chapter: 0, at: 1, pass: true,
     text: [
-      "You are a ghost. You've haunted St. Nicholas Catholic Boarding School, in the snowy hills outside St. Petersburg, for about a hundred years.",
-      "Lately, you're out of practice.",
-      "Here's the problem with being a ghost: if nobody is afraid of you, you slowly fade away. You've already lost most of your left foot.",
-      "Here's the other problem: if you scare people too much, they call Father Dmitri. Father Dmitri performs exorcisms. He *loves* performing exorcisms.",
-      "So, scare them enough. Just not too much.",
+      "Your name is Victor. A hundred years ago, you were a student at St. Nicholas Catholic Boarding School, in the snowy hills outside St. Petersburg.",
+      "One winter night, you walked into the forest behind the school, and you never walked back out. Nobody knows why. Not even you.",
+      "You've haunted the school ever since. But lately, your powers are fading. A ghost who doesn't scare anyone slowly disappears.",
+      "There's one danger: Father Johan, the school priest. He's the only one who can perform an exorcism, and he's been waiting a long time for a reason to try.",
+      "So, scare them enough to stay strong. Just not so much that someone fetches Father Johan.",
       "It's midnight. Snow ticks against the windows, and the long dark hallways are silent. Somewhere below, a floorboard creaks. For once, it isn't you."
     ],
     choices: [{ label: "Float upstairs", to: "victim" }]
@@ -37,122 +39,133 @@
     chapter: 1, at: 1, prompt: "Who do you haunt?",
     text: [
       "Two doors stand out on the third floor.",
-      "Behind the first is Natalie, top of her class, who has a scientific explanation for everything. She once explained thunder to a priest during a thunderstorm.",
-      "Behind the second is Alex, who is nervous about everything and has never kept a secret in his life."
+      "Behind the first is Natalie, a nerd who believes in ghosts, is sure that something is always off, and tells everyone about it.",
+      "Behind the second is Alex, who brags to anyone who'll listen that ghosts aren't real. He says it a lot, for someone who doesn't believe in you."
     ],
     choices: [
-      { label: "Haunt Natalie", set: { victim: "natalie", lit: "natalie" }, to: "scare" },
-      { label: "Haunt Alex", set: { victim: "alex", lit: "alex" }, to: "scare" }
+      { label: "Haunt Natalie", set: { victim: "natalie" }, to: "scare" },
+      { label: "Haunt Alex", set: { victim: "alex" }, to: "scare" }
     ]
   };
 
   scenes.scare = {
-    chapter: 1, at: 1, prompt: "How do you scare them?",
+    chapter: 1, at: 1, prompt: "How do you haunt tonight?",
     text: [
-      { when: nat, text: "Natalie is asleep with a chemistry textbook on her chest." },
-      { when: alex, text: "Alex is asleep with the blanket pulled up to his nose, even though it's not cold. Well, not cold yet." },
+      { when: nat, text: "Natalie is asleep with a book called *Ghosts Are Real (And Here's Proof)* open on her chest." },
+      { when: alex, text: "Alex is asleep, snoring loudly, with a sign over his bed that says *NO GHOSTS ALLOWED*. He made it himself, as a joke. Mostly as a joke." },
       "You crack your knuckles. Ghost knuckles don't make any noise, but it feels professional."
     ],
     choices: [
-      { label: "Moan through the old radiator pipes", set: { scare: "pipes" }, to: "after-scare" },
-      { label: "Write “BOO” on the fogged-up window", set: { scare: "boo" }, to: "after-scare" },
-      { label: "Hide one of their shoes", set: { scare: "shoe" }, to: "after-scare" }
+      { label: "Open the window and blow the wind inside", set: { scare: "wind" }, to: "after-scare" },
+      { label: "Drop books on the floor, one at a time", set: { scare: "books" }, to: "after-scare" },
+      { label: "Fill the room with crickets", set: { scare: "crickets" }, to: "after-scare" }
     ]
   };
 
   scenes["after-scare"] = {
     chapter: 1, at: 1, pass: true,
     text: [
-      { when: s => s.scare === "pipes", text: "You pour a hundred years of sorrow into the radiator. It comes out sounding like the pipes have indigestion." },
-      { when: s => s.scare === "boo", text: "You drag one cold finger across the window. *BOO.* You stand back. It's your best work in decades." },
-      { when: s => s.scare === "shoe", text: "You take one shoe and put it on top of the wardrobe. A classic. Your grandmother would be proud, if she weren't also a ghost somewhere." },
-      { when: nat, text: [
-        "Natalie opens one eye. She doesn't scream. She takes out a notebook.",
-        "*Probably air in the pipes, or condensation, or Alex,* she writes. *Investigate in the morning.* Then she goes back to sleep.",
-        "Natalie barely flinched."
+      { when: s => s.scare === "wind", text: "The window swings open by itself. A howling blast of Russian winter pours in, flapping the curtains and scattering papers." },
+      { when: s => s.scare === "books", text: "One book hits the floor. *Thump.* A long pause. *Thump.* Another pause. *Thump.* You have excellent timing." },
+      { when: s => s.scare === "crickets", text: "You fill the room with crickets. Dozens of them. They chirp. That's mostly all they do." },
+      // It worked: the rumors spread
+      { when: s => nat(s) && s.scare !== "crickets", text: [
+        "Natalie sits up and gasps. “I *knew* it,” she whispers, delighted and terrified at the same time.",
+        "By breakfast, she has told every student at St. Nicholas that the school is haunted."
       ] },
-      { when: alex, text: [
-        "Alex sits bolt upright. And then, for half a second, he looks straight at you.",
-        "He saw you. He definitely saw you. And by breakfast, Alex will have told everyone he's ever met, unless you make sure he's too scared to talk."
+      { when: s => alex(s) && s.scare === "wind", text: [
+        "Alex shoots out of bed and slams the window shut with both hands. He doesn't say anything. He doesn't go back to sleep, either.",
+        "By breakfast, he's telling everyone it was *just the wind*. He tells them so many times that everyone starts to wonder."
+      ] },
+      // It didn't work: nobody was scared
+      { when: s => nat(s) && s.scare === "crickets", text: [
+        "Natalie wakes up, smiles, and starts naming the crickets.",
+        "Nobody is scared. You feel yourself fade a little."
+      ] },
+      { when: s => alex(s) && s.scare !== "wind", text: [
+        { when: s => s.scare === "books", text: "Alex opens one eye. “Nice try, gravity,” he mumbles, and goes back to sleep." },
+        { when: s => s.scare === "crickets", text: "Alex rolls over. “Crickets,” he mumbles. “In winter. Weird.” And he goes back to sleep." },
+        "Nobody is scared. You feel yourself fade a little."
       ] }
     ],
     choices: [
-      { when: nat, label: "Next", to: "natalie-again" },
-      { when: alex, label: "Next", to: "alex-forced" }
+      { when: worked, label: "The next night", to: "rumors" },
+      { when: s => !worked(s), label: "The next night", to: "fading" }
     ]
   };
 
-  // Natalie's path: yes or no
-  scenes["natalie-again"] = {
-    chapter: 1, at: 1, prompt: "Scare her again tonight?",
-    text: ["Natalie is snoring now. Smugly, somehow.", "You could try again. Or you could play it safe, and save your energy."],
-    choices: [
-      { label: "Yes, go bigger", set: { again: "yes" }, to: "natalie-yes" },
-      { label: "No, keep it small", set: { again: "no" }, to: "natalie-no" }
-    ]
-  };
-  scenes["natalie-yes"] = {
-    chapter: 1, at: 1, prompt: "How do you go bigger?",
-    text: ["No more pipes. No more notebooks. This time, she's going to feel it."],
-    choices: [
-      { label: "Yank off her blanket", set: { scare2: "blanket" }, to: "night1-end" },
-      { label: "Make the dormitory lights flicker", set: { scare2: "lights" }, to: "night1-end" }
-    ]
-  };
-  scenes["natalie-no"] = {
-    chapter: 1, at: 1, prompt: "What small thing do you do?",
-    text: ["You decide to be subtle. Subtle is very in right now."],
-    choices: [
-      { label: "Leave a cold spot on her pillow", set: { scare2: "cold" }, to: "night1-end" },
-      { label: "Knock three times on the wall", set: { scare2: "knock" }, to: "night1-end" }
-    ]
-  };
-  // Alex's path: forced to scare
-  scenes["alex-forced"] = {
-    chapter: 1, at: 1, prompt: "How do you make sure he doesn't talk?",
-    text: ["Alex is whispering a prayer. He's also whispering the names of everyone he's going to tell in the morning."],
-    choices: [
-      { label: "Rattle the crucifix on his wall", set: { scare2: "crucifix" }, to: "night1-end" },
-      { label: "Whisper his name from under his bed", set: { scare2: "bed" }, to: "night1-end" }
-    ]
-  };
-
-  scenes["night1-end"] = {
-    chapter: 1, at: 1, pass: true,
+  // Night 2, if Night 1 worked: the rumors have spread
+  scenes.rumors = {
+    chapter: 2, at: 2, prompt: "Will you scare tonight?",
     text: [
-      { when: s => s.scare2 === "blanket", text: "You yank the blanket clean off the bed. Natalie shrieks, a short, very surprised shriek, then glares at the empty room. She writes *DRAFT??* in her notebook, underlined three times." },
-      { when: s => s.scare2 === "lights", text: "The lights flicker on and off down the whole hallway. Natalie sits up, counts the flickers, and writes *Faulty wiring. 1932 building.* But her pen is shaking." },
-      { when: s => s.scare2 === "cold", text: "Natalie rolls over onto the cold spot, and her eyes snap open. She lies very, very still. She does not write anything down." },
-      { when: s => s.scare2 === "knock", text: "Knock. Knock. Knock. Natalie holds her breath. After a long time, she whispers, “Pipes,” in a voice that doesn't believe it." },
-      { when: s => s.scare2 === "crucifix", text: "The crucifix rattles against the wall. Alex dives under the blanket and stays there. You can hear him promising God that he'll never tell anyone anything ever again." },
-      { when: s => s.scare2 === "bed", text: "“Aaaalex,” you whisper from under the bed. Alex makes a noise like a kettle. He stays awake until sunrise, holding his pillow like a shield." },
-      "You float back up to the attic, feeling a little more solid. Your left foot is back."
+      "The rumors have spread. Everywhere you float, students are whispering about the ghost. Somebody has drawn a very unflattering picture of you on the chalkboard.",
+      "You feel strong. Stronger than you have in years.",
+      "But Sister Olga, the strict history teacher, has started writing down everything that's even slightly off. She reports all of it. Father Johan has started reading her reports."
     ],
-    choices: [{ label: "The next night", to: "night2" }]
+    choices: [
+      { label: "Yes, scare again", set: { again: "yes" }, to: "rumors-how" },
+      { label: "No, lie low tonight", set: { again: "no" }, to: "lie-low" }
+    ]
+  };
+  scenes["rumors-how"] = {
+    chapter: 2, at: 2, prompt: "How do you haunt tonight?",
+    text: ["Everyone is already on edge. You could make this one really count."],
+    choices: [
+      { label: "Show your face in the washroom mirror", set: { night2: "mirror" }, to: "early" },
+      { label: "Ring the school bell, and wake everyone up", set: { night2: "bell" }, to: "bell" }
+    ]
+  };
+  // Saying no drops you to the less-scary path, where you've still got to scare someone
+  scenes["lie-low"] = {
+    chapter: 2, at: 2, pass: true,
+    text: [
+      "You stay in the attic all night, quiet as dust.",
+      "By morning, everyone has stopped whispering. Natalie's ghost club has two members, and one of them has left. You feel yourself fading again.",
+      "You're going to have to scare somebody after all."
+    ],
+    choices: [{ label: "The next night", to: "fading" }]
   };
 
-  scenes.night2 = {
+  // Night 2, if Night 1 didn't work: your powers are fading
+  scenes.fading = {
     chapter: 2, at: 2, prompt: "How do you haunt tonight?",
     text: [
-      { when: nat, text: "In the morning, Natalie pins a list to the common-room board: *SEVEN SCIENTIFIC EXPLANATIONS FOR LAST NIGHT.* Four of them blame Alex." },
-      { when: alex, text: "Alex lasted until breakfast. By lunch, the whole school had heard about the ghost. By dinner, the story had a ghost with three heads." },
-      "People are whispering in the hallways. You need to keep them scared, but carefully.",
-      "Tonight, there are two places to haunt.",
-      { when: nat, text: "In the girls' washroom, there's a big, old mirror. Natalie brushes her teeth there every night at exactly 10:15." },
-      { when: alex, text: "In the boys' washroom, there's a big, old mirror. Alex brushes his teeth there every night, with the lights on and a friend standing guard." },
-      "And at the end of the hall sleeps Sister Olga, the dormitory supervisor, who is afraid of nothing and keeps a ruler under her pillow."
+      { when: s => s.again !== "no", text: "Nobody is scared of you. Nobody is even talking about you." },
+      "Your powers are fading fast. Your left hand is gone, and your right one is looking a bit see-through.",
+      "You have to scare someone tonight."
     ],
     choices: [
       { label: "Show your face in the washroom mirror", set: { night2: "mirror" }, to: "early" },
-      { label: "Shake Sister Olga's bed", set: { night2: "olga", lit: "olga" }, to: "olga" }
+      { label: "Shake Sister Olga's bed", set: { night2: "bed" }, to: "olga" }
     ]
   };
 
-  // Early exorcisms: which one depends on whose route you took
+  scenes.bell = {
+    chapter: 2, at: 2, pass: true,
+    text: [
+      "At 3 a.m., the school bell starts ringing. And ringing. And ringing.",
+      "Two hundred students stumble into the hallways in their pajamas. Sister Olga stands at the top of the stairs, taking notes.",
+      "Nobody sees you. Nobody sees anything. Everyone is terrified, and everyone blames Boris, the clumsy janitor, who was asleep in the boiler room the whole time.",
+      "You feel wonderful. You haven't been this solid since 1925."
+    ],
+    choices: [{ label: "The next night", to: "night3" }]
+  };
+  scenes.olga = {
+    chapter: 2, at: 2, pass: true,
+    text: [
+      "You grab Sister Olga's bedposts and shake. The whole bed rattles like a tram.",
+      "Sister Olga sits up, absolutely furious, and writes it down.",
+      "In the morning, she reports it, of course. She reports it to Boris, the janitor: *Bed loose. Rattles at night. Fix immediately.*",
+      "Boris fixes the bed, very carefully, and very nervously. Father Johan never hears a word.",
+      "You feel a lot better. Your hand is back."
+    ],
+    choices: [{ label: "The next night", to: "night3" }]
+  };
+
   scenes.early = {
     chapter: 2, at: 2, pass: true,
     text: [
-      { when: nat, text: "At 10:15, Natalie looks up from the sink. You look back at her from inside the mirror, and you wave." },
+      { when: nat, text: "Natalie looks up from the sink. You look back at her from inside the mirror, and you wave." },
       { when: alex, text: "Alex looks up from the sink. You look back at him from inside the mirror, and you open your mouth very, very wide." }
     ],
     choices: [
@@ -161,111 +174,102 @@
     ]
   };
 
-  scenes.olga = {
-    chapter: 2, at: 2, pass: true,
-    text: [
-      "You grab the bedposts and shake. The whole bed rattles like a tram.",
-      "Sister Olga sits up, ruler in hand, ready for battle.",
-      "There is nobody there to hit. She glares into the dark for a long time.",
-      "In the morning, she tells everyone the noise was the trains. Sister Olga would rather eat her ruler than admit she was scared, so Father Dmitri never hears a word about it.",
-      "You feel wonderful. You've got both feet back, and some of your knees."
-    ],
-    choices: [{ label: "The next night", to: "night3" }]
-  };
-
   scenes.night3 = {
     chapter: 3, at: 3, prompt: "Who do you scare tonight?",
     text: [
-      "By now, the whole school is whispering about the ghost. Father Dmitri has started carrying his holy water everywhere. He's polished the bottle twice.",
-      "You need one more good scare to get through the winter.",
-      "Tomorrow morning, the whole school will be at assembly, three hundred students in one hall. Alex will be in the front row. Alex is very proud of his hair.",
-      "Or tonight, at 3 a.m., Boris the janitor will be alone in the boiler room, mopping and chatting with his mop. Last month, Boris told everyone the mop sang him a song. Nobody believes a word Boris says."
+      "Something happened today. You're not sure what, but you're feeling really weak. You need to scare someone.",
+      "But the rumors are already high. Sister Olga's reports are three pages long. Father Johan has started carrying his holy water everywhere.",
+      "There are two choices.",
+      "Alex is giving a presentation in front of the whole class tomorrow morning. Alex is very proud of his hair.",
+      "Or tonight, Boris the janitor will be cleaning the bathroom, all by himself. Boris is scared of everything, including mops, mirrors, and the dark. Nobody ever believes a word he says."
     ],
     choices: [
-      { label: "Make Alex's hair fall out at assembly", set: { night3: "hair", lit: "alex" }, to: "exorcism" },
-      { label: "Show your face in the boiler-room mirror to Boris", set: { night3: "boris", lit: "boris" }, to: "win" }
+      { label: "Make Alex's hair fall out in front of the whole class", set: { night3: "hair" }, to: "exorcism" },
+      { label: "Put on your scariest face in the bathroom mirror for Boris", set: { night3: "boris" }, to: "win" }
     ]
   };
 
   // ---------- Endings ----------
   scenes["early-natalie"] = {
-    ending: true, at: 4, mood: "holy", title: "Early Exorcism: Natalie's Report",
+    ending: true, at: 4, mood: "holy", title: "Early Exorcism: Natalie Tells Everyone",
     text: [
-      "Natalie doesn't scream. She takes a photo.",
-      "By morning, she's handed Father Dmitri a four-page report with diagrams, timestamps, and a section called *Ruling Out Alex.* There is no scientific explanation for a face in a mirror, and Natalie hates that more than she hates ghosts.",
-      "Father Dmitri reads the report twice, smiles the widest smile of his life, and fetches his holy water.",
-      "By lunchtime, you're gone. You scared Natalie too much, and Natalie is very, very thorough."
+      "Natalie screams, then takes a photo, then screams again.",
+      "By breakfast, the photo is everywhere. Sister Olga staples it to a report. Father Johan reads it, smiles the widest smile of his life, and fetches his holy water.",
+      "By lunchtime, you're gone. A face in the mirror was too obvious, and Natalie was never going to keep quiet."
     ]
   };
   scenes["early-alex"] = {
-    ending: true, at: 4, mood: "holy", title: "Early Exorcism: Alex Tells Everyone",
+    ending: true, at: 4, mood: "holy", title: "Early Exorcism: Alex Stops Bragging",
     text: [
-      "Alex screams so loudly that the whole floor wakes up. Then the floor below. Then Father Dmitri, who arrives in his pajamas, already holding the holy water. He must sleep with it.",
-      "You thought you weren't scary anymore, so you went all out. It turns out you were plenty scary.",
-      "The exorcism is over by 11 p.m. Father Dmitri says it was his best one yet. Alex tells everyone about it for the next sixty years."
+      "The boy who said ghosts aren't real screams so loudly that the whole floor wakes up.",
+      "Father Johan arrives in his pajamas, already holding the holy water. He must sleep with it.",
+      "A face in the mirror was too obvious. The exorcism is over by 11 p.m. Alex never says ghosts aren't real again."
     ]
   };
   scenes.exorcism = {
     ending: true, at: 4, mood: "holy", title: "Exorcism",
     text: [
-      "In the middle of the morning prayer, in front of three hundred students, Alex's hair slides gently off his head and lands on the floor.",
+      "In the middle of his presentation, in front of the whole class, Alex's hair slides gently off his head and lands on the floor.",
       "Nobody says anything. Then everyone says everything.",
-      "After a week of whispers, the whole school has finally *seen* something. Father Dmitri doesn't even finish the prayer. He gets his holy water right then and there.",
-      "You were sure the mirror was the risky one. But with the rumors already so high, a scare in front of everyone was the one thing the school couldn't ignore.",
+      "The rumors had already spread, and this time, everyone saw it. Sister Olga doesn't even write a report. She just goes and gets Father Johan.",
       "Alex's hair grows back by spring. You don't."
     ]
   };
   scenes.win = {
     ending: true, at: 4, mood: "win", title: "Still Haunting",
     text: [
-      "At 3 a.m., Boris looks up from his mop and sees your face in the boiler-room mirror.",
-      "He screams. He drops the mop. He runs up four flights of stairs and tells everyone he meets.",
-      "Nobody believes him. Last month it was the singing mop. Sister Olga tells him to go back to bed.",
-      "One person was truly terrified, and nobody else believed a word. It was the perfect scare.",
-      "You float back up to the attic, solid from head to toe for the first time in years. Winter is long at St. Nicholas, and you're not going anywhere."
+      "At 2 a.m., Boris looks up from the sink and sees the scariest face you've ever made, staring back at him from the mirror.",
+      "He screams. He drops his bucket. He runs up four flights of stairs and tells everyone he meets.",
+      "Nobody believes him. Last week, Boris was scared of a coat rack.",
+      "It was the scariest thing you've done in a hundred years, and nobody else was there to see it.",
+      "You float back up to the attic, solid from head to toe. Winter is long at St. Nicholas, and you're not going anywhere."
     ]
   };
 
   // ---------- After the ending ----------
-  const SCARES = { pipes: "moaned through the radiator pipes", boo: "wrote “BOO” on the window", shoe: "hid a shoe" };
-  const SECOND = {
-    blanket: "went bigger and yanked off her blanket", lights: "went bigger and flickered the lights",
-    cold: "kept it small with a cold spot on her pillow", knock: "kept it small and knocked on the wall",
-    crucifix: "had to scare him again, so you rattled his crucifix", bed: "had to scare him again, so you whispered from under his bed"
-  };
+  const SCARES = { wind: "blew the winter wind in through the window", books: "dropped books one at a time", crickets: "filled the room with crickets" };
   function summary(s, ending) {
-    const who = s.victim === "natalie" ? "Natalie" : "Alex";
-    const night1 = "On Night 1, you chose [natalieOrAlex] = " + who + ". You " + SCARES[s.scare] + ", then you " + SECOND[s.scare2] + ".";
-    const out = ["Every ghost has to balance two things: scare people enough to stay strong, but not so much that someone calls Father Dmitri.", night1];
-    if (ending === "early-natalie" || ending === "early-alex") {
-      out.push("On Night 2, you showed your face in the mirror. That was too obvious, so it led to an early exorcism, whoever you had been haunting.");
+    const who = nat(s) ? "Natalie" : "Alex";
+    const out = [
+      "Every ghost has to balance two things: scare people enough to keep your powers, but not so much that someone calls Father Johan.",
+      "On Night 1, you chose [natalieOrAlex] = " + who + ", and you " + SCARES[s.scare] + ". " +
+        (worked(s)
+          ? "That scare worked on " + who + ", so the rumors spread."
+          : "That scare didn't work on " + who + ", so nobody was scared, and your powers started fading.")
+    ];
+    if (s.again === "no") out.push("On Night 2, you decided to lie low. The rumors died down, your powers faded, and you had to scare someone anyway.");
+    if (s.night2 === "mirror") {
+      out.push("Then you showed your face in the mirror. That was too obvious, so you were exorcised early.");
       out.push("Lesson: a scare can be too good. When there's no way to explain it away, people go looking for help.");
+      return out;
+    }
+    out.push(s.night2 === "bell"
+      ? "On Night 2, you rang the school bell. Everyone was scared, but nobody saw anything, so it got you to Night 3."
+      : "On Night 2, you shook Sister Olga's bed. She reported it, but only to Boris, so it got you to Night 3.");
+    if (ending === "exorcism") {
+      out.push("On Night 3, you made Alex's hair fall out in front of everyone. With the rumors already high, that was one scare too many.");
+      out.push("Lesson: the same scare can be fine one night and a disaster the next. Unintended consequences pile up.");
     } else {
-      out.push("On Night 2, you shook Sister Olga's bed. She was scared, but too proud to tell anyone, so it got you to Night 3.");
-      if (ending === "exorcism") {
-        out.push("On Night 3, you made Alex's hair fall out in front of the whole school. With the rumors already high, that was one scare too many.");
-        out.push("Lesson: the same scare can be fine one night and a disaster the next. Unintended consequences pile up.");
-      } else {
-        out.push("On Night 3, you scared Boris, alone, where nobody would believe him. One terrified person, and no panic.");
-        out.push("Lesson: balance. You scared people enough to stay strong, and never so much that the whole school had to act.");
-      }
+      out.push("On Night 3, you scared Boris, alone, where nobody would believe him. Your scariest face yet, with no one else to see it.");
+      out.push("Lesson: balance. You scared people enough to stay strong, and never so much that the whole school had to act.");
     }
     return out;
   }
 
-  // Whose window is lit, and how far the moon has moved
-  const WINDOWS = ["natalie", "alex", "olga", "boris"];
+  // Whose window is lit, for the picture of the school. Ringing the bell wakes everyone.
   function styleVars(s, scene) {
-    const lit = {};
-    const seen = [s.victim, s.night2 === "olga" ? "olga" : null, s.lit].filter(Boolean);
-    WINDOWS.forEach(w => { lit["--w-" + w] = seen.includes(w) ? 1 : 0; });
-    return lit;
+    const lit = { natalie: nat(s), alex: alex(s) || s.night3 === "hair", olga: s.night2 === "bed", boris: s.night3 === "boris" };
+    if (s.night2 === "bell") lit.natalie = lit.alex = lit.olga = lit.boris = true;
+    if (!s.scare) lit.natalie = lit.alex = false;
+    const out = {};
+    Object.keys(lit).forEach(k => { out["--w-" + k] = lit[k] ? 1 : 0; });
+    return out;
   }
 
   window.STORY = {
     summary, styleVars,
     id: "how-to-haunt",
-    version: 1,
+    version: 2,
     title: "How to Haunt",
     intro: ["A guide for the modern ghost. Scare them enough to stay strong. Not so much that they call the priest."],
     note: "About four minutes. Your choices are final.",
