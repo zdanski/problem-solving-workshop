@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story checker</title>
+<link rel="icon" href="data:,">
+<style>body { font: 16px/1.5 system-ui, sans-serif; max-width: 45rem; margin: 2rem auto; padding: 0 1rem; } pre { white-space: pre-wrap; }</style>
+</head>
+<body>
+<h1>Story checker</h1>
+<p>Plays every possible path through a story, looking for dead ends and checking length.</p>
+<pre id="out">Checking…</pre>
+<p><a href="?last-broadcast">The Last Broadcast</a> · <a href="?pip">Pip!</a> · <a href="?witch-of-mykonos">Witch of Mykonos</a></p>
+<script>document.write('<script src="../' + (location.search.slice(1).replace(/[^a-z-]/g, "") || "last-broadcast") + '/story.js"><\/script>');</script>
+<script src="../shared/engine.js"></script>
+<script>
+(function () {
+  var story = window.STORY, E = window.Engine;
+  var words = function (t) { return t.split(/\s+/).filter(function (w) { return /\w/.test(w); }).length; };
+  var seenScenes = {}, usedText = new Set(), endings = {}, problems = new Set();
+  var paths = 0, min = Infinity, max = 0, total = 0, minC = Infinity, maxC = 0;
+
+  // "pass" scenes only show what happened and have one button, so they don't count as choices.
+  function walk(game, count, depth) {
+    var scene = story.scenes[game.scene];
+    if (!scene) return problems.add("Missing scene: " + game.scene);
+    if (depth > 60) return problems.add("Possible endless loop at: " + game.scene);
+    seenScenes[game.scene] = true;
+    var text = E.resolveText(scene.text, game.state);
+    text.forEach(function (t) { usedText.add(t); count += words(t); });
+    if (scene.ending) {
+      paths++; total += count; min = Math.min(min, count); max = Math.max(max, count);
+      minC = Math.min(minC, depth); maxC = Math.max(maxC, depth);
+      endings[scene.title] = (endings[scene.title] || 0) + 1;
+      E.summary(story, game).forEach(function (p) {
+        if (!p || /undefined|null|  /.test(p)) problems.add("Broken summary at " + game.scene + ": " + p);
+      });
+      return;
+    }
+    var choices = E.availableChoices(scene, game.state);
+    if (scene.pass ? choices.length !== 1 : choices.length < 2) problems.add("Fewer than two choices at: " + game.scene);
+    choices.forEach(function (c) { count += words(c.label); });
+    choices.forEach(function (c) { walk(E.applyChoice(story, game, c), count, depth + (scene.pass ? 0 : 1)); });
+  }
+  walk(E.newGame(story), 0, 0);
+
+  Object.keys(story.scenes).forEach(function (id) {
+    if (!seenScenes[id]) problems.add("Scene can't be reached: " + id);
+    (function each(entries) {
+      [].concat(entries).forEach(function (e) {
+        if (typeof e !== "string") each(e.text);
+        else if (!usedText.has(e)) problems.add("Passage never shown in " + id + ": " + e.slice(0, 60));
+      });
+    })(story.scenes[id].text);
+  });
+
+  var mins = function (w, c) { return (w / 230 + c * 8 / 60).toFixed(1); };
+  document.getElementById("out").textContent = [
+    story.title,
+    "Paths: " + paths.toLocaleString("en-US"),
+    "Choices per path: " + minC + " to " + maxC,
+    "Words per path, including choices: " + min + " to " + max + " (average " + Math.round(total / paths) + ")",
+    "Estimated minutes (230 words a minute, plus 8 seconds a choice): " + mins(min, minC) + " to " + mins(max, maxC),
+    "Endings: " + JSON.stringify(endings),
+    "",
+    problems.size ? "PROBLEMS\n" + Array.from(problems).join("\n") : "No problems found."
+  ].join("\n");
+})();
+</script>
+</body>
+</html>

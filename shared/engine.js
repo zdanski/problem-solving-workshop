@@ -1,5 +1,6 @@
 /* Shared game engine. Each game supplies window.STORY (see last-broadcast/story.js).
-   Nothing leaves the player's browser: progress is kept in localStorage only. */
+   Progress is kept in localStorage only. The one exception is an optional exit poll
+   (story.poll): when the player presses Send, their ratings go to that game's Google Form. */
 (function () {
   "use strict";
 
@@ -144,7 +145,7 @@
     progress(scene.at);
     mood(scene.mood);
     var h = el(scene.ending ? "h1" : "h2", scene.ending ? "ending-title" : "chapter", scene.ending ? "Your Ending: " + scene.title : story.chapters[scene.chapter]);
-    var prose = el("div", "prose");
+    var prose = el("div", scene.pass ? "prose pass" : "prose");
     fillProse(prose, resolveText(scene.text, s));
     if (scene.ending) return show([h, prose].concat(endMatter()), h);
 
@@ -166,7 +167,65 @@
     var recap = el("section", "recap");
     recap.append(el("h2", "", "How your choices shaped the story"));
     summary(story, game).forEach(function (p) { recap.append(el("p", "", p)); });
-    return [recap, button("Play again from the beginning", "choice", begin)];
+    return [recap, poll(), button("Play again from the beginning", "choice", begin)];
+  }
+
+  // Optional exit poll. story.poll = { url, title, intro, questions: [{ entry, text, detail?, low, high }] }.
+  // Each question is a 1-5 rating. Answers are posted to a Google Form's formResponse address.
+  function poll() {
+    var p = story.poll;
+    if (!p) return null;
+    var form = el("form", "poll");
+    form.noValidate = true;
+    form.append(el("h2", "", p.title || "Before you go"));
+    if (p.intro) form.append(el("p", "poll-intro", p.intro));
+    p.questions.forEach(function (q, i) {
+      var set = el("fieldset", "rating");
+      set.append(el("legend", "", q.text));
+      if (q.detail) set.append(el("p", "rating-detail", q.detail));
+      var scale = el("div", "scale");
+      for (var v = 1; v <= 5; v++) {
+        var label = el("label"), radio = document.createElement("input");
+        radio.type = "radio"; radio.name = q.entry; radio.value = String(v);
+        label.append(radio, el("span", "", String(v)));
+        scale.append(label);
+      }
+      var ends = el("p", "scale-ends");
+      ends.id = "poll-ends-" + i;
+      ends.append(el("span", "", "1 = " + q.low), el("span", "", "5 = " + q.high));
+      set.setAttribute("aria-describedby", ends.id);
+      set.append(scale, ends);
+      form.append(set);
+    });
+    var error = el("p", "poll-error");
+    error.setAttribute("role", "alert");
+    var send = el("button", "choice primary", "Send my answers");
+    send.type = "submit";
+    form.append(error, send);
+    form.addEventListener("change", function () { error.textContent = ""; });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var data = new URLSearchParams(), missing = false;
+      p.questions.forEach(function (q) {
+        var picked = form.querySelector('input[name="' + q.entry + '"]:checked');
+        if (picked) data.append(q.entry, picked.value); else missing = true;
+      });
+      if (missing) { error.textContent = "Please answer every question first."; return; }
+      send.disabled = true;
+      send.textContent = "Sending…";
+      // Google Forms doesn't allow reading its reply from another site, so a sent request counts as success.
+      fetch(p.url, { method: "POST", mode: "no-cors", body: data }).then(function () {
+        var thanks = el("p", "poll-thanks", "Thank you! Your answers were sent to the game's makers.");
+        form.replaceChildren(form.firstChild, thanks);
+        thanks.tabIndex = -1;
+        thanks.focus();
+      }, function () {
+        send.disabled = false;
+        send.textContent = "Send my answers";
+        error.textContent = "That didn't send. Check your internet connection and try again.";
+      });
+    });
+    return form;
   }
 
   title(false);

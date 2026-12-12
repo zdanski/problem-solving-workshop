@@ -12,5 +12,21 @@ a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .choice { display: block; width: 100%; min-height: 3rem; text-align: left; overflow-wrap: anywhere; }
 
+/* Exit poll layout (each theme sets its colors and fonts) */
+.poll { margin: 0 0 2.25rem; }
+.poll fieldset { margin: 1.5rem 0 0; padding: 0; border: 0; min-width: 0; }
+.poll legend { padding: 0; font-weight: 600; }
+.rating-detail { margin-top: .3rem; font-size: .95rem; }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; margin-top: .6rem; }
+.scale label { position: relative; display: block; }
+.scale input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.scale span { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border: 2px solid currentColor; font-variant-numeric: tabular-nums; }
+.scale input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.scale-ends { display: flex; justify-content: space-between; gap: 1rem; margin-top: .35rem; font-size: .9rem; }
+.scale-ends span:last-child { text-align: right; }
+.poll-error:not(:empty) { margin-top: 1rem; font-weight: 600; }
+.poll .primary { margin-top: 1.25rem; }
+.poll-thanks { margin-top: .75rem; }
+
 /* Space between the recap and the "Play again" button on ending screens */
 .recap { margin-bottom: 2.25rem; }
