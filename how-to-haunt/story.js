@@ -132,7 +132,7 @@
   };
 
   scenes.night2 = {
-    chapter: 2, at: 2, prompt: "Who do you scare tonight?",
+    chapter: 2, at: 2, prompt: "How do you haunt tonight?",
     text: [
       { when: nat, text: "In the morning, Natalie pins a list to the common-room board: *SEVEN SCIENTIFIC EXPLANATIONS FOR LAST NIGHT.* Four of them blame Alex." },
       { when: alex, text: "Alex lasted until breakfast. By lunch, the whole school had heard about the ghost. By dinner, the story had a ghost with three heads." },
