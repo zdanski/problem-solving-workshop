@@ -26,6 +26,8 @@
   function applyChoice(story, game, choice) {
     var state = Object.assign({}, game.state, choice.set || {});
     Object.keys(choice.add || {}).forEach(function (k) { state[k] = (state[k] || 0) + choice.add[k]; });
+    // Optional: choice.apply(state) changes the state in ways "set" and "add" can't (halving, limits, and so on).
+    if (choice.apply) choice.apply(state);
     return { version: game.version, scene: choice.to, state: state };
   }
 
