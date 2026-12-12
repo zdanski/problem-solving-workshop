@@ -1,0 +1,105 @@
+/* THE PRICE OF PEACE
+   UN headquarters, 2056. Two looks that alternate:
+   - the official negotiation: bright white, UN light blue, a clean geometric font;
+   - the secret offers: a dark private-message panel in monospace, with the money in gold.
+   Every choice is accept or deny, so the two choices sit side by side.
+   The four nameplates light up for the country making its offer (--ru, --it, --kr, --no from story.js). */
+
+@property --ru { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --it { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --kr { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --no { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+:root {
+  --bg: #f5f7fa;
+  --ink: #14213d;            /* deep navy */
+  --muted: #4a5873;
+  --un: #5b9bd5;             /* UN light blue, for shapes */
+  --un-text: #1d64a8;        /* darker blue, readable as text */
+  --line: #d3dbe6;
+  --tile: #ffffff;
+  --focus: #1d64a8;
+  --body: "Sora", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  transition: --ru .8s ease, --it .8s ease, --kr .8s ease, --no .8s ease;
+}
+html[data-mood="fair"]  { --bg: #e7f1fb; }
+html[data-mood="gray"]  { --bg: #dcdcdc; --ink: #2b2b2b; --muted: #555; --un: #8a8a8a; --un-text: #444; --line: #c2c2c2; --tile: #ececec; }
+html[data-mood="steel"] { --bg: #c8d0d8; --ink: #17212b; --muted: #3c4955; --un: #6f8496; --un-text: #2c4459; --line: #a9b5c0; --tile: #dde3e8; }
+html[data-mood="black"] { --bg: #0c0e11; --ink: #e6e8eb; --muted: #a6adb7; --un: #59626e; --un-text: #c4ccd6; --line: #2b3038; --tile: #171a1f; --focus: #9cc6f0; }
+
+body {
+  font-weight: 300; font-size: 1.08rem;
+  background: radial-gradient(120% 60% at 50% 0, #fff, transparent 70%) no-repeat, var(--bg);
+  transition: background-color 1s ease, color 1s ease;
+}
+html[data-mood="black"] body, html[data-mood="gray"] body, html[data-mood="steel"] body { background: var(--bg); }
+
+/* ---------- The four nameplates ---------- */
+header { padding: 1.25rem 1rem 0; }
+.plates { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; max-width: 34rem; margin: 0 auto; }
+.plate {
+  padding: .55rem .25rem; text-align: center; border-radius: 4px;
+  font: 600 .72rem/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--tile); color: var(--ink); border-bottom: 3px solid var(--un);
+  box-shadow: 0 1px 2px rgb(20 33 61 / .12);
+}
+.ru { opacity: var(--ru); } .it { opacity: var(--it); } .kr { opacity: var(--kr); } .no { opacity: var(--no); }
+
+/* ---------- Text ---------- */
+h1, h2 { font-weight: 600; letter-spacing: -.015em; }
+.game-title { font-size: clamp(2.2rem, 8vw, 3rem); font-weight: 700; margin-bottom: 1rem; }
+.game-title::before {
+  content: "United Nations · 2056"; display: block; margin-bottom: .6rem;
+  font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--un-text);
+}
+.chapter, .ending-title { font-size: 1.7rem; margin: .5rem 0 1.1rem; padding-left: .8rem; border-left: 5px solid var(--un); }
+.prose strong, .prose em { font-weight: 400; }
+.prompt { margin: 1.9rem 0 .6rem; font-weight: 600; }
+.note { margin-top: 1rem; color: var(--muted); font-size: .9rem; }
+
+/* The secret offer: a private message on Cole's device */
+.letter {
+  margin: 1.4rem 0 0; padding: 2.4rem 1.2rem 1.2rem; position: relative;
+  background: #0f1722; color: #d7dee8; border-radius: 10px;
+  font: 400 .98rem/1.6 var(--mono);
+  box-shadow: 0 10px 30px rgb(15 23 34 / .25);
+}
+.letter::before {
+  content: "● PRIVATE · ENCRYPTED · DELETE AFTER READING"; position: absolute; top: .8rem; left: 1.2rem; right: 1rem;
+  font-size: .68rem; letter-spacing: .1em; color: #ff8a7a;
+}
+.letter p + p { margin-top: .7em; }
+.letter em { font-style: normal; font-weight: 600; color: #f0c75e; }
+
+/* ---------- Choices: accept or deny, side by side ---------- */
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
+.choices .choice, .start .choice, main > .choice, .poll .choice {
+  min-height: 3.5rem; padding: .8rem 1rem; text-align: center;
+  background: var(--tile); color: var(--ink); border: 1.5px solid var(--line); border-radius: 6px;
+  font-weight: 600; box-shadow: 0 1px 2px rgb(20 33 61 / .08);
+  transition: border-color .15s, box-shadow .15s, translate .15s;
+}
+.choices .choice:hover, .start .choice:hover, main > .choice:hover { border-color: var(--un); translate: 0 -1px; box-shadow: 0 4px 12px rgb(20 33 61 / .12); }
+.choices .choice:only-child { grid-column: 1 / -1; }
+.choice.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.start { display: grid; gap: .75rem; margin-top: 1.75rem; }
+
+/* ---------- After the ending ---------- */
+.recap, .poll { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1.5px solid var(--line); }
+.recap h2, .poll h2 { font-size: 1.2rem; margin-bottom: .75rem; }
+.recap p + p { margin-top: .8em; }
+.recap p:last-child { font-weight: 600; }
+.poll-intro, .rating-detail, .scale-ends { color: var(--muted); }
+.scale span { border-radius: 6px; border-width: 1.5px; border-color: var(--line); background: var(--tile); font-weight: 600; }
+.scale label:hover span { border-color: var(--un); }
+.scale input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+footer { max-width: 36rem; margin: 0 auto; padding: 0 1.25rem 3rem; font-size: .95rem; }
+
+@media (max-width: 400px) {
+  .plate { font-size: .62rem; letter-spacing: .04em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root, body, .choice { transition: none; }
+}
