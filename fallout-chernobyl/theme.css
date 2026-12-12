@@ -1,0 +1,99 @@
+/* FALLOUT: CHERNOBYL, 1986
+   A survivor's logbook, typed on graph paper.
+   - Concrete gray and faded hazard yellow on off-white paper, with rust-red stamps.
+   - Typewriter text (Courier Prime); stencil headings like the lettering on supply crates (Stardos Stencil).
+   - Choices are typed lines with an empty checkbox that gets an X.
+   - The greenhouse ending turns the page soft green; the other endings fade to dark gray. */
+
+:root {
+  --bg: #f1eee4;
+  --grid: rgb(90 120 130 / .13);
+  --ink: #26292b;
+  --muted: #5a5f62;
+  --concrete: #5b5f61;
+  --hazard: #d9ae2c;
+  --rust: #a2392a;
+  --focus: #1f5f9c;
+  --body: "Courier Prime", "Courier New", monospace;
+  --display: "Stardos Stencil", Impact, sans-serif;
+}
+html[data-mood="green"] { --bg: #e3ecd6; --grid: rgb(60 110 60 / .15); }
+html[data-mood="dark"]  { --bg: #3b3e40; --grid: rgb(255 255 255 / .06); --ink: #e8e5dc; --muted: #b9b6ad; --concrete: #9a9d9f; --rust: #e07160; --focus: #9cc7f0; }
+
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  transition: background-color 1.2s ease;
+}
+
+/* The hazard stripe and log tag at the top */
+header {
+  max-width: 36rem; margin: 0 auto; padding: 1.25rem 1.25rem 0;
+}
+header::before {
+  content: ""; display: block; height: 10px; margin-bottom: .6rem;
+  background: repeating-linear-gradient(-45deg, var(--hazard) 0 12px, #2b2b2b 12px 24px);
+  opacity: .85;
+}
+.logtag { font: 700 .8rem/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--concrete); }
+
+/* ---------- Text ---------- */
+h1, h2 { font-family: var(--display); font-weight: 700; letter-spacing: .03em; color: var(--ink); }
+.game-title { font-size: clamp(2.3rem, 9vw, 3.4rem); line-height: 1.05; margin: .5rem 0 1.25rem; }
+.note { margin-top: 1rem; color: var(--muted); }
+.chapter { font-size: 1.6rem; margin-bottom: 1rem; border-bottom: 2px solid var(--concrete); padding-bottom: .3rem; }
+.prose em { color: var(--rust); font-style: italic; }
+.prompt { margin: 1.8rem 0 .6rem; font-weight: 700; }
+
+/* The supply list, like a typed line in the log's margin */
+.status {
+  margin: 0 0 1rem; padding: .45rem .7rem;
+  border-left: 5px solid var(--hazard); background: rgb(255 255 255 / .45);
+  font-size: .88rem; color: var(--ink);
+}
+html[data-mood="dark"] .status { background: rgb(0 0 0 / .2); }
+
+/* The ending title, stamped on the last entry */
+.ending-title {
+  display: inline-block; margin: .5rem 0 1.25rem; padding: .35rem .7rem;
+  font-size: 1.7rem; color: var(--rust); border: 3px solid var(--rust); border-radius: 4px;
+  rotate: -2deg; opacity: .92;
+}
+html[data-mood="green"] .ending-title { color: #2f6b34; border-color: #2f6b34; }
+html[data-mood="green"] .prose em { color: #2f6b34; }
+
+/* ---------- Choices: typed lines with a checkbox ---------- */
+.choices { display: grid; gap: .35rem; }
+.choices .choice {
+  display: flex; gap: .7rem; align-items: baseline; text-align: left;
+  padding: .55rem .4rem; border: 0; border-bottom: 1px dashed var(--concrete); border-radius: 0;
+  background: transparent; color: var(--ink); font: inherit;
+}
+.choices .choice::before {
+  content: "[ ]"; flex: none; font-weight: 700; color: var(--concrete);
+}
+.choices .choice:hover, .choices .choice:focus-visible { background: rgb(217 174 44 / .22); }
+.choices .choice:hover::before, .choices .choice:focus-visible::before { content: "[X]"; color: var(--rust); }
+.choices .choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.start { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.start .choice, main > .choice, .poll .choice {
+  padding: .75rem 1rem; text-align: center; border: 2px solid var(--ink); border-radius: 2px;
+  background: transparent; font: 700 1rem var(--body); color: var(--ink); text-transform: uppercase; letter-spacing: .08em;
+}
+.choice.primary { background: var(--ink); color: var(--bg); }
+.start .choice:hover, main > .choice:hover, .poll .choice:hover { background: var(--hazard); color: #1d1d1d; border-color: #1d1d1d; }
+
+/* ---------- After the ending ---------- */
+.recap, .poll { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px dashed var(--concrete); }
+.recap h2, .poll h2 { font-size: 1.3rem; margin-bottom: .75rem; }
+.recap p + p { margin-top: .8em; }
+.poll-intro, .rating-detail, .scale-ends { color: var(--muted); }
+.scale span { border-radius: 2px; border-color: var(--ink); background: transparent; font-weight: 700; color: var(--ink); }
+.scale input:checked + span { background: var(--ink); color: var(--bg); }
+
+footer { max-width: 36rem; margin: 0 auto; padding: 0 1.25rem 3rem; font-size: .95rem; }
+footer a { color: var(--ink); }
