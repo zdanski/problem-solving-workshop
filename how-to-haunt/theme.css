@@ -1,0 +1,166 @@
+/* HOW TO HAUNT
+   A Russian boarding school on a winter night, through the eyes of a rusty old ghost. Funny-spooky, not scary.
+   - Russia: gold onion domes, a Cyrillic school sign, red-and-gold folk ornament, falling snow,
+     Ruslan Display (old-Russian-style lettering) and PT Serif (from the Russian foundry ParaType).
+   - The ghost: pale green glow, and see-through choices that wobble.
+   - Windows light up for each person scared (--w-natalie, --w-alex, --w-olga, --w-boris); the moon crosses
+     the sky night by night (--progress). Exorcisms flood the page with holy gold light. */
+
+@property --w-natalie { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --w-alex { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --w-olga { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --w-boris { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+:root {
+  --bg: #0a0e1f;               /* near-black midnight */
+  --ink: #e9ecf6;
+  --muted: #b3bbd6;
+  --ghost: #b9f3d9;            /* ghostly green */
+  --gold: #d9a441;             /* dome gold */
+  --red: #c0392b;              /* folk red */
+  --line: rgb(185 243 217 / .25);
+  --focus: #ffd66b;
+  --body: "PT Serif", Georgia, serif;
+  --display: "Ruslan Display", "PT Serif", serif;
+  transition: --w-natalie 1s, --w-alex 1s, --w-olga 1s, --w-boris 1s;
+}
+html[data-mood="holy"] {
+  --bg: #fbf1d4; --ink: #2a1d05; --muted: #5d4a22; --ghost: #8a5a00; --line: rgb(138 90 0 / .3); --focus: #7a3c00;
+}
+body {
+  background:
+    radial-gradient(120% 70% at 50% 0, #18214a, transparent 70%) no-repeat,
+    radial-gradient(140% 110% at 50% 40%, transparent 55%, rgb(0 0 0 / .65)) fixed,
+    var(--bg);
+  transition: background-color 1.2s ease, color 1.2s ease;
+}
+html[data-mood="holy"] body { background: radial-gradient(90% 60% at 50% 0, #fff, transparent 75%) no-repeat, var(--bg); }
+
+/* Falling snow (behind everything, ignores clicks) */
+body::before {
+  content: ""; position: fixed; inset: -200px 0 0; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 120px 80px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 70px 150px, #fff 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 170px 190px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40px 220px, #fff 50%, transparent 51%);
+  background-size: 200px 240px;
+  opacity: .5;
+  animation: snow 14s linear infinite;
+}
+html[data-mood="holy"] body::before { opacity: 0; }
+body { position: relative; z-index: 0; }
+@keyframes snow { to { transform: translateY(240px); } }
+
+/* Fog drifting across the page */
+body::after {
+  content: ""; position: fixed; inset: auto -50% 0 -50%; height: 55vh; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 30% 70%, rgb(185 243 217 / .07), transparent 70%),
+    radial-gradient(35% 45% at 70% 80%, rgb(200 210 255 / .08), transparent 70%),
+    radial-gradient(50% 40% at 50% 100%, rgb(200 210 255 / .1), transparent 70%);
+  filter: blur(8px);
+  animation: fog 40s ease-in-out infinite alternate;
+}
+html[data-mood="holy"] body::after { opacity: 0; }
+@keyframes fog { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+
+/* A faint ghost drifting past the windows */
+.drifter { fill: rgb(185 243 217 / .35); filter: blur(.6px); animation: drift 18s ease-in-out infinite; }
+@keyframes drift {
+  0% { transform: translate(-40px, 0); opacity: 0; }
+  15% { opacity: 1; }
+  50% { transform: translate(180px, -6px); }
+  85% { opacity: 1; }
+  100% { transform: translate(400px, 0); opacity: 0; }
+}
+html[data-mood="holy"] .drifter { display: none; }
+
+/* ---------- The school at night ---------- */
+header { padding: 1rem 1rem 0; }
+.school { display: block; width: 100%; max-width: 30rem; height: auto; margin: 0 auto; overflow: visible; }
+.moon { fill: #f6efd0; transform: translate(calc(var(--progress, 0) * -5px), calc(var(--progress, 0) * -11px)); transition: transform 1.5s ease; }
+.moon .bite { fill: #141c3f; }
+.domes path { fill: var(--gold); }
+.crosses path { stroke: var(--gold); stroke-width: 2; fill: none; }
+.wall { fill: #1f2650; }
+.trim { fill: var(--red); }
+.sign { font: 9px var(--display); fill: var(--gold); letter-spacing: .5px; }
+.windows rect { fill: #0b1230; stroke: #3c4783; stroke-width: 1; }
+.windows .natalie { fill: color-mix(in srgb, #ffd66b calc(var(--w-natalie) * 100%), #0b1230); }
+.windows .alex    { fill: color-mix(in srgb, #ffd66b calc(var(--w-alex) * 100%), #0b1230); }
+.windows .olga    { fill: color-mix(in srgb, #ffd66b calc(var(--w-olga) * 100%), #0b1230); }
+.windows .boris   { fill: color-mix(in srgb, #ffd66b calc(var(--w-boris) * 100%), #0b1230); }
+.door { fill: #0b1230; stroke: var(--gold); stroke-width: 1; }
+.snowline { fill: #dfe6f5; }
+html[data-mood="holy"] .wall { fill: #c9b27a; }
+html[data-mood="holy"] .moon .bite { fill: #fbf1d4; }
+html[data-mood="holy"] .sign { fill: #6b3a00; }
+
+/* Red-and-gold folk ornament under the picture and on endings */
+header::after, .recap::before {
+  content: ""; display: block; height: 10px; max-width: 30rem; margin: 0 auto;
+  background:
+    linear-gradient(45deg, transparent 40%, var(--gold) 41% 59%, transparent 60%) 0 0 / 10px 10px,
+    linear-gradient(-45deg, transparent 40%, var(--red) 41% 59%, transparent 60%) 0 0 / 10px 10px;
+}
+
+/* ---------- Text ---------- */
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: .02em; color: var(--ghost); }
+.game-title { font-size: clamp(2.4rem, 9vw, 3.4rem); margin: .5rem 0 1rem; text-shadow: 0 0 18px rgb(185 243 217 / .45);  animation: flicker 7s infinite; }
+@keyframes flicker {
+  0%, 91%, 93%, 96%, 100% { opacity: 1; }
+  92% { opacity: .35; } 94% { opacity: .8; } 95% { opacity: .2; }
+}
+.chapter, .ending-title { font-size: 1.6rem; margin: 1rem 0 1.1rem; text-shadow: 0 0 12px rgb(185 243 217 / .35); }
+html[data-mood="holy"] .ending-title { text-shadow: 0 0 18px rgb(255 214 107 / .8); }
+.prose em { color: var(--ghost); }
+.prompt { margin: 1.9rem 0 .6rem; font-style: italic; color: var(--muted); }
+.note { margin-top: 1rem; color: var(--muted); font-size: .95rem; font-style: italic; }
+
+/* ---------- Choices: see-through, ghostly, and a little wobbly ---------- */
+.choices { display: grid; gap: .8rem; }
+.choices .choice, .start .choice, main > .choice, .poll .choice {
+  padding: .85rem 1.2rem; border: 1.5px solid rgb(185 243 217 / .5); border-radius: 22px 22px 22px 6px;
+  background: rgb(185 243 217 / .08); color: var(--ink);
+  box-shadow: 0 0 14px rgb(185 243 217 / .12), inset 0 0 12px rgb(185 243 217 / .08);
+  backdrop-filter: blur(2px);
+}
+.choices .choice:nth-child(even) { border-radius: 22px 22px 6px 22px; }
+.choices .choice:hover, .start .choice:hover, main > .choice:hover {
+  background: rgb(185 243 217 / .16); border-color: var(--ghost);
+  box-shadow: 0 0 22px rgb(185 243 217 / .3), inset 0 0 14px rgb(185 243 217 / .12);
+  animation: wobble .9s ease-in-out infinite;
+}
+@keyframes wobble {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(1px, -2px) rotate(-.6deg); }
+  75% { transform: translate(-1px, -1px) rotate(.6deg); }
+}
+.choice.primary { background: rgb(185 243 217 / .22); border-color: var(--ghost); font-weight: 700; text-align: center; }
+.start { display: grid; gap: .75rem; margin-top: 1.75rem; }
+.start .choice, main > .choice { text-align: center; }
+
+html[data-mood="holy"] .choice, html[data-mood="holy"] .scale span {
+  background: rgb(255 255 255 / .6); border-color: rgb(138 90 0 / .45); color: var(--ink); box-shadow: none; backdrop-filter: none;
+}
+
+/* ---------- After the ending ---------- */
+.recap, .poll { margin-top: 2.5rem; }
+.recap::before { margin-bottom: 1.5rem; }
+.poll { padding-top: 1.5rem; border-top: 1.5px solid var(--line); }
+.recap h2, .poll h2 { font-size: 1.25rem; margin-bottom: .75rem; }
+.recap p + p { margin-top: .8em; }
+.recap p:last-child { font-style: italic; }
+.poll-intro, .rating-detail, .scale-ends { color: var(--muted); }
+.scale span { border-radius: 14px; border-width: 1.5px; border-color: rgb(185 243 217 / .5); background: rgb(185 243 217 / .06); font-weight: 700; }
+.scale input:checked + span { background: var(--ghost); color: var(--bg); border-color: var(--ghost); }
+html[data-mood="holy"] .scale input:checked + span { background: var(--ink); color: #fff; }
+
+footer { max-width: 36rem; margin: 0 auto; padding: 0 1.25rem 3rem; font-size: .95rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, .drifter, .game-title, .choices .choice:hover, .start .choice:hover, main > .choice:hover { animation: none; }
+  .moon { transition: none; }
+}
