@@ -3,72 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stories, Your Decisions</title>
+<title>Interactive Stories, Your Decisions</title>
 <meta name="description" content="Short interactive stories. Each takes ten minutes or less.">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Each game's own fonts, so its card looks like the game -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond&family=IM+Fell+English+SC&family=Public+Sans:wght@400;700&family=Kalam&family=Sora:wght@400;700&family=IBM+Plex+Mono:wght@600&family=Ruslan+Display&family=PT+Serif&family=Bree+Serif&family=Source+Sans+3&family=Stardos+Stencil:wght@700&family=Courier+Prime&family=Barlow+Condensed:wght@700&family=Barlow&family=Space+Grotesk:wght@700&family=Atkinson+Hyperlegible&family=Chivo+Mono:wght@700&family=Figtree:wght@400;700&display=swap">
 <link rel="stylesheet" href="shared/base.css">
 <style>
   :root { --bg: #f4f6f5; --ink: #1d2624; --muted: #55625f; --focus: #1f6f5c; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 42rem; padding-top: clamp(2.5rem, 10vh, 6rem); }
-  h1 { font-size: clamp(2rem, 7vw, 3rem); letter-spacing: -0.02em; }
-  .lede { margin: 1rem 0 2.5rem; max-width: 34rem; color: var(--muted); }
-  .story { display: block; padding: 1.5rem 0; border-top: 1px solid #c5cecb; text-decoration: none; }
-  .story h2 { font-size: 1.5rem; }
-  .story p { margin-top: .4rem; }
-  a.story h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-  a.story:hover h2 { color: var(--focus); }
-  .section { margin: 3rem 0 .25rem; font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  main { max-width: 72rem; padding-top: clamp(2.5rem, 8vh, 5rem); }
+  h1 { font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -0.02em; }
+  .lede { margin: 1rem 0 2.5rem; max-width: 38rem; color: var(--muted); }
+
+  /* Two lists side by side: examples on the left, student games on the right */
+  .lists { display: grid; grid-template-columns: minmax(15rem, 1fr) 2.2fr; gap: 2.5rem; align-items: start; }
+  .section { margin: 0 0 1rem; font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .cards { display: grid; gap: 1rem; }
+  .students .cards { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+  @media (max-width: 760px) { .lists { grid-template-columns: 1fr; } }
+
+  /* ---------- A card. Each game sets its own colors, fonts and touches below. ---------- */
+  .story {
+    position: relative; display: flex; flex-direction: column; gap: .45rem; min-height: 9.5rem;
+    padding: 1.15rem 1.2rem 1.2rem; border-radius: 6px; overflow: hidden; text-decoration: none;
+    background: var(--c-bg); color: var(--c-ink); font-family: var(--c-body);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 4px 14px rgb(0 0 0 / .06);
+    transition: translate .15s, box-shadow .15s;
+  }
+  .story:hover { translate: 0 -3px; box-shadow: 0 2px 4px rgb(0 0 0 / .1), 0 10px 24px rgb(0 0 0 / .14); }
+  .story:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .story h2 { font-family: var(--c-display, var(--c-body)); color: var(--c-title, var(--c-ink)); font-size: 1.45rem; line-height: 1.15; font-weight: 400; }
+  .story p { font-size: .98rem; line-height: 1.45; opacity: .92; }
+  .story .play { margin-top: auto; padding-top: .4rem; font-size: .85rem; font-weight: 700; color: var(--c-title, var(--c-ink)); }
+  .story .play::after { content: " →"; }
+
+  /* The Last Broadcast: a radio studio at night with a glowing dial */
+  .broadcast { --c-bg: #1b1512; --c-ink: #f1e6d6; --c-title: #ffc56b; --c-body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .broadcast h2 { text-shadow: 0 0 14px rgb(255 197 107 / .45); }
+  .broadcast::before { content: ""; height: 6px; margin-bottom: .3rem; border-radius: 3px;
+    background: linear-gradient(90deg, transparent 58%, #ffc56b 58% 60%, transparent 60%), repeating-linear-gradient(90deg, #59463a 0 2px, transparent 2px 12px); }
+
+  /* Pip!: a cozy mint burrow with a round door */
+  .pip { --c-bg: #d3ecdc; --c-ink: #17362f; --c-title: #b02a50; --c-body: ui-rounded, "SF Pro Rounded", "Arial Rounded MT", Nunito, system-ui, sans-serif; border-radius: 22px; }
+  .pip h2 { font-weight: 800; }
+  .pip::after { content: ""; position: absolute; right: 1rem; top: 1rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #b02a50; box-shadow: inset 0 0 0 4px #ffd24a; }
+  .pip h2, .pip p { padding-right: 2.8rem; }
+
+  /* Witch of Mykonos: a court record on parchment, Aegean blue */
+  .witch { --c-bg: #fbf9f3; --c-ink: #18293b; --c-title: #1f4f7c; --c-body: "EB Garamond", Georgia, serif; --c-display: "IM Fell English SC", Georgia, serif; border-top: 6px solid #1f4f7c; border-radius: 2px; }
+  .witch p { font-size: 1.05rem; }
+  .witch p::first-letter { font-family: "IM Fell English SC", serif; font-size: 1.6em; color: #7f2615; }
+
+  /* Daniel and Ruth: green-gray walls warming to gold; a handwritten index card */
+  .ruth { --c-bg: linear-gradient(160deg, #d8e0db 55%, #f4cf8f); --c-ink: #1d2a31; --c-body: "Public Sans", system-ui, sans-serif; }
+  .ruth h2 { font-weight: 700; font-size: 1.3rem; }
+  .ruth p { font-family: "Kalam", cursive; padding: .45rem .6rem; rotate: -1deg; box-shadow: 0 1px 3px rgb(0 0 0 / .15);
+    background: linear-gradient(#e4ecf5 1px, transparent 1px) 0 0 / 100% 1.45em, #fffef6; }
+
+  /* The Price of Peace: a sleek UN briefing interrupted by a secret message */
+  .peace { --c-bg: #f5f7fa; --c-ink: #14213d; --c-body: "Sora", system-ui, sans-serif; border-bottom: 4px solid #5b9bd5; }
+  .peace h2 { font-weight: 700; font-size: 1.3rem; }
+  .peace::before { content: "PRIVATE · ENCRYPTED"; align-self: flex-start; padding: .2rem .45rem; border-radius: 3px; background: #14213d; color: #e6b84f;
+    font: 600 .65rem/1 "IBM Plex Mono", monospace; letter-spacing: .12em; }
+
+  /* How to Haunt: a midnight boarding school, gold lettering, a ghostly glow */
+  .haunt { --c-bg: radial-gradient(circle at 85% 20%, rgb(160 255 210 / .16), transparent 40%), #0a0e1f; --c-ink: #e9ecf6; --c-title: #d9a441; --c-body: "PT Serif", Georgia, serif; --c-display: "Ruslan Display", serif; border-bottom: 3px solid #b23a2f; }
+  .haunt h2 { font-size: 1.5rem; }
+
+  /* Squirrel School Survival: autumn gold, a trail-sign slab, a wooden signpost */
+  .squirrel { --c-bg: #f0c47e; --c-ink: #2f2418; --c-title: #2f5d46; --c-body: "Source Sans 3", system-ui, sans-serif; --c-display: "Bree Serif", Georgia, serif; }
+  .squirrel .play { align-self: flex-start; padding: .35rem 1.6rem .35rem .7rem; color: #fbf0dc; background: linear-gradient(#80522c, #6b4423);
+    clip-path: polygon(0 0, calc(100% - .8rem) 0, 100% 50%, calc(100% - .8rem) 100%, 0 100%); }
+  .squirrel .play::after { content: ""; }
+
+  /* Fallout: Chernobyl, 1986: a survival log on graph paper, under a hazard stripe */
+  .fallout { --c-bg: linear-gradient(rgb(90 120 130 / .13) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgb(90 120 130 / .13) 1px, transparent 1px) 0 0 / 16px 16px, #f1eee4;
+    --c-ink: #26292b; --c-body: "Courier Prime", "Courier New", monospace; --c-display: "Stardos Stencil", Impact, sans-serif; border-radius: 2px; }
+  .fallout::before { content: ""; height: 8px; margin: -1.15rem -1.2rem .5rem; background: repeating-linear-gradient(-45deg, #d9ae2c 0 10px, #2b2b2b 10px 20px); }
+  .fallout h2 { font-weight: 700; }
+  .fallout p { font-size: .9rem; }
+
+  /* Competing Demands: a weekly planner, one color per demand */
+  .demands { --c-bg: #fff; --c-ink: #1d2329; --c-body: "Barlow", system-ui, sans-serif; --c-display: "Barlow Condensed", "Arial Narrow", sans-serif; border-left: 6px solid #2e8b3e; border-radius: 4px; }
+  .demands h2 { font-weight: 700; text-transform: uppercase; font-size: 1.55rem; letter-spacing: .02em; }
+  .demands::before { content: ""; height: 5px; width: 8rem; background: linear-gradient(90deg, #2e8b3e 0 25%, #2563b8 25% 50%, #e0711c 50% 75%, #c8323a 75%); }
+
+  /* Aliens on Earth: a night sky with a violet light on the horizon */
+  .aliens { --c-ink: #e6e9f5; --c-title: #fff; --c-body: "Atkinson Hyperlegible", system-ui, sans-serif; --c-display: "Space Grotesk", system-ui, sans-serif; border-radius: 12px;
+    --c-bg:
+      radial-gradient(1px 1px at 20% 25%, #fff 60%, transparent), radial-gradient(1px 1px at 70% 15%, #fff 60%, transparent), radial-gradient(1px 1px at 45% 40%, #fff 60%, transparent), radial-gradient(1px 1px at 88% 45%, #fff 60%, transparent),
+      radial-gradient(ellipse 60% 40% at 50% 115%, rgb(169 139 255 / .55), transparent 70%),
+      linear-gradient(#070a1f, #1b2257); }
+  .aliens h2 { font-weight: 700; }
+  .aliens .play { color: #a98bff; }
+
+  /* The Last Shift: a bedside monitor at 3 a.m. */
+  .shift { --c-bg: #0b0f12; --c-ink: #dfe7ea; --c-title: #fff; --c-body: "Figtree", system-ui, sans-serif; border: 1px solid #22303a; }
+  .shift h2 { font-weight: 700; }
+  .shift::before { content: ""; height: 18px; margin-bottom: .2rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpolyline points='0,11 60,11 66,3 72,18 78,11 140,11 146,3 152,18 158,11 200,11' fill='none' stroke='%234fd6e8' stroke-width='1.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    filter: drop-shadow(0 0 3px #4fd6e8); }
+  .shift .play { font-family: "Chivo Mono", monospace; color: #4fd6e8; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Stories, your decisions</h1>
+  <h1>Interactive stories, your decisions</h1>
   <p class="lede">Each one takes ten minutes or less. You can’t take a choice back, but you can play again. Your progress is saved in this browser.</p>
-  <a class="story" href="last-broadcast/index.html">
-    <h2>The Last Broadcast</h2>
-    <p>You run the only radio station left in a city under siege. Every night, you decide what people hear.</p>
-  </a>
-  <a class="story" href="pip/index.html">
-    <h2>Pip!</h2>
-    <p>It’s your first day as a Fetcher, and you have one job: make Sam smile.</p>
-  </a>
-  <h2 class="section">Made by students</h2>
-  <a class="story" href="witch-of-mykonos/index.html">
-    <h2>Witch of Mykonos</h2>
-    <p>Mykonos, 1692. On an island where everyone knows everyone, one rumor is enough.</p>
-  </a>
-  <a class="story" href="daniel-and-ruth/index.html">
-    <h2>Daniel and Ruth: Face to Face</h2>
-    <p>Eleven years after he killed her son, Daniel Reyes has been asked to sit across a table from Ruth Hale.</p>
-  </a>
-  <a class="story" href="price-of-peace/index.html">
-    <h2>The Price of Peace</h2>
-    <p>2056. Four countries on the edge of war, and one mediator writing the treaty. Everyone has a price.</p>
-  </a>
-  <a class="story" href="how-to-haunt/index.html">
-    <h2>How to Haunt</h2>
-    <p>A guide for the modern ghost. Scare them enough to stay strong. Not so much that they call the priest.</p>
-  </a>
-  <a class="story" href="squirrel-school/index.html">
-    <h2>Squirrel School Survival</h2>
-    <p>Winter is coming, and the school's five buildings are your pantry.</p>
-  </a>
-  <a class="story" href="fallout-chernobyl/index.html">
-    <h2>Fallout: Chernobyl, 1986</h2>
-    <p>Alone in an airtight building after the disaster, you have to make your resources last.</p>
-  </a>
-  <a class="story" href="competing-demands/index.html">
-    <h2>Competing Demands</h2>
-    <p>Your teacher, your parents, your coach and your friends all want your time.</p>
-  </a>
-  <a class="story" href="aliens-on-earth/index.html">
-    <h2>Aliens on Earth</h2>
-    <p>Aliens have arrived. You lead your country, and every choice shapes what happens to humanity.</p>
-  </a>
-  <a class="story" href="last-shift/index.html">
-    <h2>The Last Shift</h2>
-    <p>An ER doctor's night shift. The more exhausted you get, the fewer choices you have.</p>
-  </a>
+
+  <div class="lists">
+    <section class="examples">
+      <h2 class="section">Example Games</h2>
+      <div class="cards">
+        <a class="story broadcast" href="last-broadcast/index.html">
+          <h2>The Last Broadcast</h2>
+          <p>You run the only radio station left in a city under siege. Every night, you decide what people hear.</p>
+          <span class="play">Play</span>
+        </a>
+        <a class="story pip" href="pip/index.html">
+          <h2>Pip!</h2>
+          <p>It’s your first day as a Fetcher, and you have one job: make Sam smile.</p>
+          <span class="play">Play</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="students">
+      <h2 class="section">Student Games: First Draft</h2>
+      <div class="cards">
+        <a class="story witch" href="witch-of-mykonos/index.html">
+          <h2>Witch of Mykonos</h2>
+          <p>Mykonos, 1692. On an island where everyone knows everyone, one rumor is enough.</p>
+          <span class="play">Play</span>
+        </a>
+        <a class="story ruth" href="daniel-and-ruth/index.html">
+          <h2>Daniel and Ruth: Face to Face</h2>
+          <p>Eleven years after he killed her son, Daniel Reyes has been asked to sit across a table from Ruth Hale.</p>
+          <span class="play">Play</span>
+        </a>
+        <a class="story peace" href="price-of-peace/index.html">
+          <h2>The Price of Peace</h2>
+          <p>2056. Four countries on the edge of war, and one mediator writing the treaty. Everyone has a price.</p>
+          <span class="play">Play</span>
+        </a>
+        <a class="story haunt" href="how-to-haunt/index.html">
+          <h2>How to Haunt</h2>
+          <p>A guide for the modern ghost. Scare them enough to stay strong. Not so much that they call the priest.</p>
+          <span class="play">Play</span>
+        </a>
+        <a class="story squirrel" href="squirrel-school/index.html">
+          <h2>Squirrel School Survival</h2>
+          <p>Winter is coming, and the school’s five buildings are your pantry.</p>
+          <span class="play">Play</span>
+        </a>
+        <a class="story fallout" href="fallout-chernobyl/index.html">
+          <h2>Fallout: Chernobyl, 1986</h2>
+          <p>Alone in an airtight building after the disaster, you have to make your resources last.</p>
+          <span class="play">Play</span>
+        </a>
+        <a class="story demands" href="competing-demands/index.html">
+          <h2>Competing Demands</h2>
+          <p>Your teacher, your parents, your coach and your friends all want your time.</p>
+          <span class="play">Play</span>
+        </a>
+        <a class="story aliens" href="aliens-on-earth/index.html">
+          <h2>Aliens on Earth</h2>
+          <p>Aliens have arrived. You lead your country, and every choice shapes what happens to humanity.</p>
+          <span class="play">Play</span>
+        </a>
+        <a class="story shift" href="last-shift/index.html">
+          <h2>The Last Shift</h2>
+          <p>An ER doctor’s night shift. The more exhausted you get, the fewer choices you have.</p>
+          <span class="play">Play</span>
+        </a>
+      </div>
+    </section>
+  </div>
 </main>
 </body>
 </html>
